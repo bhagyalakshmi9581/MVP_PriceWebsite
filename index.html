@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130f12">
+  <title>LowestPriceSweden.se — Compare prices and find the best price</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #130f12;
+      --surface: #1d171a;
+      --surface-raised: #241d21;
+      --hero: #481f2b;
+      --ink: #f8f2f4;
+      --muted: #c6b8bd;
+      --faint: #95868c;
+      --border: #382a30;
+      --pink: #e52d58;
+      --pink-bright: #fb5e7e;
+      --green: #67d694;
+      --yellow: #f6c453;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+
+    body.light {
+      color-scheme: light;
+      --page: #f7f4f4;
+      --surface: #fff;
+      --surface-raised: #f1ebed;
+      --hero: #f7e8eb;
+      --ink: #26171d;
+      --muted: #65565c;
+      --faint: #786b70;
+      --border: #e5d9de;
+    }
+
+    .site { width: min(1200px, 100%); margin: 0 auto; padding: 0 7px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 34px;
+      margin: 0 -7px;
+      padding: 0 10px;
+      background: var(--page);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .brand { display: flex; align-items: center; gap: 7px; text-decoration: none; }
+    .menu-button, .theme-icon {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .menu-button { width: 20px; height: 24px; color: var(--yellow); }
+    .brand-money { width: 24px; height: 24px; }
+    .brand-name { font-size: 11px; font-weight: 850; letter-spacing: -.35px; }
+    .brand-name span { color: var(--pink-bright); }
+    .coin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 24px;
+      transform: rotate(-7deg);
+      border: 1px solid #d2971f;
+      border-radius: 8px;
+      background: var(--yellow);
+      color: #362313;
+      font-size: 6px;
+      font-weight: 900;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .coin strong { font-size: 8px; }
+    .theme-icon {
+      width: 21px;
+      height: 21px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .hero {
+      position: relative;
+      min-height: 181px;
+      margin: 6px 0 10px;
+      padding: 16px 18px 11px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.035);
+      border-radius: 12px;
+      background: var(--hero);
+    }
+    .hero-copy { position: relative; z-index: 1; width: min(72%, 570px); }
+    .hero h1 {
+      max-width: 290px;
+      margin: 0 0 7px;
+      font-size: clamp(19px, 5.3vw, 29px);
+      font-weight: 850;
+      line-height: 1.02;
+      letter-spacing: -.55px;
+    }
+    .hero p {
+      max-width: 385px;
+      margin: 0 0 8px;
+      color: #eee0e5;
+      font-size: 9px;
+      line-height: 1.45;
+    }
+    body.light .hero p { color: #59434c; }
+    .hero-money {
+      position: absolute;
+      top: 50px;
+      right: 15px;
+      width: 83px;
+      height: 83px;
+    }
+    .search {
+      display: flex;
+      width: min(100%, 335px);
+      height: 28px;
+      margin-bottom: 7px;
+      gap: 5px;
+    }
+    .search input {
+      min-width: 0;
+      flex: 1;
+      padding: 0 10px;
+      border: 1px solid #75616a;
+      border-radius: 20px;
+      outline: none;
+      background: #281d22;
+      color: #fff;
+      font-size: 8px;
+    }
+    body.light .search input { background: #fff; color: #26171d; }
+    .search input:focus { border-color: var(--pink-bright); }
+    .search button {
+      min-width: 45px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--pink);
+      color: white;
+      font-size: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stats { display: flex; width: fit-content; overflow: hidden; border-radius: 20px; background: #2a1b22; }
+    body.light .stats { background: rgba(255,255,255,.72); }
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 5px 8px;
+      color: #e8dbe0;
+      font-size: 6px;
+      text-transform: uppercase;
+    }
+    body.light .stat { color: #59434c; }
+    .stat strong { color: var(--pink-bright); font-size: 8px; }
+
+    .gift {
+      display: block;
+      min-height: 67px;
+      margin-bottom: 19px;
+      padding: 6px;
+      border: 1px solid var(--pink-bright);
+      border-radius: 7px;
+      text-decoration: none;
+    }
+    .eyebrow {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--pink-bright);
+      font-size: 6px;
+      font-weight: 900;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+    .gift strong { display: block; margin-bottom: 3px; font-size: 9px; }
+    .gift p { margin: 0 0 4px; color: var(--muted); font-size: 7px; }
+    .gift .gift-link { color: #ff8ea5; font-size: 7px; font-weight: 700; text-decoration: underline; }
+
+    .section { margin: 0 0 15px; }
+    #categories { margin-bottom: 8px; }
+    .section-heading {
+      margin: 0 0 5px;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: -.15px;
+    }
+    .section-intro { margin: -2px 0 8px; color: var(--muted); font-size: 7px; line-height: 1.4; }
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .category {
+      min-height: 33px;
+      padding: 6px 6px 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      text-decoration: none;
+    }
+    .category strong { display: block; overflow: hidden; font-size: 7px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .category span { display: block; margin-top: 2px; color: var(--muted); font-size: 6px; }
+    .category.all { display: flex; flex-direction: column; justify-content: center; border: 0; background: #d5234d; }
+    .category.all strong, .category.all span { color: #fff; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 1px; }
+    .step { display: flex; align-items: flex-start; gap: 5px; }
+    .step-number {
+      display: grid;
+      flex: 0 0 17px;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      border-radius: 50%;
+      background: #512331;
+      color: #ffb0bf;
+      font-size: 7px;
+      font-weight: 800;
+    }
+    body.light .step-number { background: #f2dce2; color: #a51f43; }
+    .step p { margin: 0; color: var(--muted); font-size: 6.5px; line-height: 1.4; }
+    .step strong { display: block; margin-bottom: 1px; color: var(--ink); font-size: 7px; }
+    .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .product-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .product-visual {
+      position: relative;
+      display: grid;
+      height: 82px;
+      place-items: center;
+      overflow: hidden;
+      background: #fff;
+    }
+    .product-visual img { display: block; width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+    .discount {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 2px 4px;
+      border-radius: 8px;
+      background: #d9234c;
+      color: #fff;
+      font-size: 6px;
+      font-weight: 900;
+    }
+    .product-info { min-height: 55px; padding: 4px 5px 5px; }
+    .product-name {
+      display: -webkit-box;
+      min-height: 18px;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 6.5px;
+      font-weight: 650;
+      line-height: 1.2;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .price { margin-top: 2px; font-size: 8.5px; font-weight: 850; white-space: nowrap; }
+    .was { overflow: hidden; margin-top: 1px; color: var(--muted); font-size: 5.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .saving { margin-top: 1px; color: var(--green); font-size: 5.5px; font-weight: 700; white-space: nowrap; }
+    .popular-info { min-height: 58px; }
+    .availability { margin-top: 3px; color: var(--green); font-size: 6px; white-space: nowrap; }
+    .popular-price { margin-top: 3px; color: var(--muted); font-size: 7px; white-space: nowrap; }
+    .popular-price strong { color: var(--ink); font-size: 8px; }
+
+    .footer {
+      margin: 20px -7px 0;
+      padding: 14px 10px 10px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 8px; }
+    .footer-brand { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; font-size: 10px; font-weight: 850; }
+    .footer-brand svg { width: 22px; height: 22px; }
+    .footer-copy { margin: 0 0 6px; color: var(--muted); font-size: 6px; line-height: 1.5; }
+    .footer-title { display: block; margin: 2px 0 8px; color: var(--muted); font-size: 6px; font-weight: 850; text-transform: uppercase; }
+    .footer-links { display: grid; gap: 6px; }
+    .footer-links a { color: var(--muted); font-size: 6px; text-decoration: none; }
+    .language { margin-top: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
+    .disclaimer { margin: 10px 0 9px; color: var(--muted); font-size: 6px; line-height: 1.45; }
+    .disclaimer a { text-decoration: underline; }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 6px; }
+    .theme-options { display: flex; align-items: center; gap: 4px; }
+    .theme-options button {
+      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      background: var(--surface-raised);
+      color: var(--muted);
+      font-size: 6px;
+      cursor: pointer;
+    }
+    .theme-options button[aria-pressed="true"] { border-color: var(--pink-bright); color: var(--pink-bright); }
+    .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .drawer {
+      position: fixed;
+      inset: 34px auto 0 0;
+      z-index: 30;
+      width: min(290px, 85vw);
+      padding: 16px;
+      overflow-y: auto;
+      transform: translateX(-105%);
+      transition: transform .2s ease;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 12px 0 32px rgba(0,0,0,.32);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer h2 { margin: 0 0 10px; font-size: 15px; }
+    .drawer a { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--muted); text-decoration: none; }
+    .empty-state { display: none; grid-column: 1/-1; padding: 16px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); text-align: center; }
+    .overlay { position: fixed; inset: 34px 0 0; z-index: 25; display: none; background: rgba(0,0,0,.45); }
+    .overlay.open { display: block; }
+
+    @media (min-width: 700px) {
+      .site { padding: 0 20px; }
+      .topbar { height: 52px; margin: 0 -20px; padding: 0 22px; }
+      .brand-name { font-size: 16px; }
+      .brand-money { width: 28px; height: 28px; }
+      .coin { width: 44px; height: 30px; }
+      .hero { min-height: 225px; padding: 28px 34px; margin-top: 12px; }
+      .hero-copy { width: min(67%, 640px); }
+      .hero h1 { font-size: 38px; max-width: 460px; }
+      .hero p { font-size: 13px; }
+      .hero-money { width: 145px; height: 145px; top: 36px; right: 8%; }
+      .search { height: 40px; margin-top: 18px; }
+      .search input, .search button { font-size: 12px; }
+      .search button { min-width: 72px; }
+      .stat { padding: 7px 12px; font-size: 8px; }
+      .stat strong { font-size: 11px; }
+      .gift { min-height: 86px; padding: 12px; }
+      .eyebrow { font-size: 8px; }
+      .gift strong { font-size: 13px; }
+      .gift p, .gift .gift-link { font-size: 10px; }
+      .section { margin-bottom: 22px; }
+      .section-heading { font-size: 16px; margin-bottom: 9px; }
+      .section-intro { font-size: 11px; }
+      .category-grid { gap: 8px; }
+      .category { min-height: 54px; padding: 10px; }
+      .category strong { font-size: 11px; }
+      .category span { font-size: 9px; }
+      .steps { gap: 18px; }
+      .step { gap: 8px; }
+      .step-number { flex-basis: 24px; width: 24px; height: 24px; font-size: 10px; }
+      .step p, .step strong { font-size: 10px; }
+      .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .product-visual { height: 160px; }
+      .discount { font-size: 9px; top: 8px; left: 8px; padding: 4px 7px; }
+      .product-info { min-height: 85px; padding: 9px; }
+      .product-name { min-height: 28px; font-size: 10px; }
+      .price { font-size: 14px; }
+      .was, .saving, .availability { font-size: 9px; }
+      .popular-info { min-height: 74px; }
+      .popular-price { font-size: 10px; }
+      .popular-price strong { font-size: 12px; }
+      .footer { margin-right: -20px; margin-left: -20px; padding: 22px 24px 16px; }
+      .footer-grid { gap: 24px; }
+      .footer-brand { font-size: 14px; }
+      .footer-brand svg { width: 24px; height: 24px; }
+      .footer-copy, .footer-title, .footer-links a, .disclaimer, .footer-bottom, .theme-options button { font-size: 9px; }
+      .footer-title { margin-bottom: 12px; }
+      .footer-links { gap: 9px; }
+      .drawer { inset-block-start: 52px; }
+      .overlay { inset-block-start: 52px; }
+    }
+
+    @media (min-width: 1000px) {
+      .product-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .category-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 350px) {
+      .hero { padding-right: 12px; padding-left: 12px; }
+      .hero-money { right: 8px; width: 68px; height: 68px; }
+      .hero-copy { width: 76%; }
+      .product-grid { gap: 5px; }
+      .product-visual { height: 70px; }
+      .product-name { font-size: 6.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="money-mark" viewBox="0 0 120 120">
+      <g transform="rotate(-8 58 47)">
+        <rect x="17" y="21" width="82" height="52" rx="8" fill="#78d8a2" stroke="#287c50" stroke-width="3"/>
+        <path d="M25 31h10M81 63h10" stroke="#287c50" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="58" cy="47" r="17" fill="#b9efca" stroke="#43a36c" stroke-width="2"/>
+        <text x="58" y="52" text-anchor="middle" fill="#276e49" font-size="12" font-weight="800">SEK</text>
+      </g>
+      <ellipse cx="58" cy="89" rx="34" ry="11" fill="#e7ad32" stroke="#bb8214" stroke-width="2"/>
+      <path d="M24 82v8c0 6 15 11 34 11s34-5 34-11v-8c0 6-15 11-34 11s-34-5-34-11Z" fill="#f6c453" stroke="#bb8214" stroke-width="2"/>
+      <path d="M28 80c4-5 16-8 30-8s26 3 30 8" fill="none" stroke="#ffe18b" stroke-width="2"/>
+      <g transform="translate(93 100) rotate(-8)"><circle r="15" fill="#f6c453" stroke="#d2971f" stroke-width="2"/><circle r="10" fill="none" stroke="#d2971f"/><text y="4" text-anchor="middle" fill="#6e4a10" font-size="12" font-weight="800">kr</text></g>
+    </symbol>
+  </svg>
+  <div class="site">
+    <header class="topbar">
+      <div class="brand-side" style="display:flex;align-items:center;gap:8px">
+        <button class="menu-button" id="menu-button" type="button" aria-label="Open categories" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="#top" aria-label="LowestPriceSweden.se home">
+          <svg class="brand-money" viewBox="0 0 120 120" aria-hidden="true">
+            <use href="#money-mark"/>
+          </svg>
+          <span class="brand-name">LowestPrice<span>Sweden.se</span></span>
+          <span class="coin"><strong>10M+</strong> products</span>
+        </a>
+      </div>
+      <button class="theme-icon" id="quick-theme" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button>
+    </header>
+
+    <aside class="drawer" id="category-drawer" aria-label="Categories" aria-hidden="true">
+      <h2>Categories</h2>
+      <a href="#categories">Audio &amp; Video</a><a href="#categories">Gaming</a>
+      <a href="#categories">Computers &amp; Peripherals</a><a href="#categories">Mobile &amp; Wearables</a>
+      <a href="#categories">Car &amp; Tyres</a><a href="#categories">Home &amp; Household</a>
+      <a href="#categories">All categories →</a>
+    </aside>
+    <div class="overlay" id="drawer-overlay"></div>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Compare prices and find the best price</h1>
+          <p>We compare prices from 206 shops and show where it is cheapest — you then buy straight from the shop. The pig roots around, you save.</p>
+          <form class="search" id="search-form" role="search">
+            <input id="product-search" type="search" placeholder="What do you want to buy? Eg. 75 inch TV" aria-label="Search products">
+            <button type="submit">Search</button>
+          </form>
+          <div class="stats" aria-label="Price comparison statistics">
+            <span class="stat"><strong>10.9 million</strong> products</span>
+            <span class="stat"><strong>206</strong> shops</span>
+            <span class="stat"><strong>Updated</strong> daily</span>
+          </div>
+        </div>
+        <svg class="hero-money" viewBox="0 0 120 120" aria-hidden="true">
+          <use href="#money-mark"/>
+        </svg>
+      </section>
+
+      <a class="gift" href="#popular">
+        <span class="eyebrow">◉ Julklappslistan</span>
+        <strong>Alla julklappar på en lista</strong>
+        <p>Se vad allt kostar och var varje sak är billigast. Ingen inloggning.</p>
+        <span class="gift-link">Så funkar det →</span>
+      </a>
+
+      <section class="section" id="categories" aria-labelledby="categories-title">
+        <h2 class="section-heading" id="categories-title">Categories</h2>
+        <div class="category-grid">
+          <a class="category" href="#popular"><strong>Audio &amp; Video</strong><span>171 160 products</span></a>
+          <a class="category" href="#popular"><strong>Car &amp; Tyres</strong><span>2 977 694 products</span></a>
+          <a class="category" href="#popular"><strong>Mobile &amp; Wearables</strong><span>128 069 products</span></a>
+          <a class="category" href="#popular"><strong>Computers &amp; Peripherals</strong><span>51 666 products</span></a>
+          <a class="category" href="#popular"><strong>Home &amp; Household</strong><span>33 205 products</span></a>
+          <a class="category all" href="#popular"><strong>All 32 →</strong><span>categories</span></a>
+        </div>
+      </section>
+
+      <section class="section" aria-label="How the pig works">
+        <div class="steps">
+          <div class="step"><span class="step-number">1</span><p><strong>The pig does the digging.</strong>Every day we root through the prices at more than 200 shops.</p></div>
+          <div class="step"><span class="step-number">2</span><p><strong>You compare.</strong>For every product, the cheapest shop is listed first, with shipping if you want the total.</p></div>
+          <div class="step"><span class="step-number">3</span><p><strong>You buy from the shop.</strong>We don't sell anything ourselves, we just point the right way.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="deals" aria-labelledby="deals-title">
+        <h2 class="section-heading" id="deals-title">Biggest price drops right now</h2>
+        <p class="section-intro">Compared with what items usually cost: the median of the lowest price across all shops over the last 30 days, or the median of the shop's own price if that is lower.</p>
+        <div class="product-grid" id="deal-grid">
+          <article class="product-card" data-product="HP EliteBoard G1a Next Gen AI PC Copilot PC">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60407615.jpg" alt="HP EliteBoard G1a keyboard computer" loading="lazy"><span class="discount">−48%</span></div>
+            <div class="product-info"><div class="product-name">HP EliteBoard G1a Next Gen AI PC - Copilot+ PC, AI PC</div><div class="price">SEK 17,999</div><div class="was">Usually costs SEK 34,856</div><div class="saving">Save SEK 16,857</div></div>
+          </article>
+          <article class="product-card" data-product="LG 75 QNED86B6B 4K QNED 144Hz Smart TV">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114873829.jpg" alt="LG QNED television" loading="lazy"><span class="discount">−50%</span></div>
+            <div class="product-info"><div class="product-name">LG 75&quot; 75QNED86B6B / 4K / QNED / 144Hz / Smart Tv (2026)</div><div class="price">SEK 12,990</div><div class="was">Usually costs SEK 25,990</div><div class="saving">Save SEK 13,000</div></div>
+          </article>
+          <article class="product-card" data-product="Samsung 55 TQ55QN70FAUXXC 4K Neo QLED Smart TV">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114872992.jpg" alt="Samsung Neo QLED television" loading="lazy"><span class="discount">−58%</span></div>
+            <div class="product-info"><div class="product-name">Samsung 55 TQ55QN70FAUXXC / 4K / Neo QLED / 144 Hz / Smart TV</div><div class="price">SEK 6,990</div><div class="was">Usually costs SEK 16,990</div><div class="saving">Save SEK 10,000</div></div>
+          </article>
+          <article class="product-card" data-product="Caso WineChef Pro 126-2D wine fridge">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60269843.jpg" alt="Caso wine fridge" loading="lazy"><span class="discount">−45%</span></div>
+            <div class="product-info"><div class="product-name">Caso WineChef Pro 126-2D Svart</div><div class="price">SEK 10,149</div><div class="was">Usually costs SEK 18,745</div><div class="saving">Save SEK 8,596</div></div>
+          </article>
+          <article class="product-card" data-product="AEG built-in oven BP700B">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/149179713.jpg" alt="AEG built-in oven" loading="lazy"><span class="discount">−43%</span></div>
+            <div class="product-info"><div class="product-name">AEG inbyggnadsugn BP700B</div><div class="price">SEK 10,098</div><div class="was">Usually costs SEK 17,995</div><div class="saving">Save SEK 7,897</div></div>
+          </article>
+          <article class="product-card" data-product="MSI Modern 14 F1MG-864NEU laptop">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60181692.jpg" alt="MSI Modern 14 laptop" loading="lazy"><span class="discount">−46%</span></div>
+            <div class="product-info"><div class="product-name">MSI Modern 14 F1MG-864NEU</div><div class="price">SEK 6,990</div><div class="was">Usually costs SEK 12,990</div><div class="saving">Save SEK 6,000</div></div>
+          </article>
+          <article class="product-card" data-product="Broil King Royal 340 Shadow gas grill">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/115115187.jpg" alt="Broil King gas grill" loading="lazy"><span class="discount">−50%</span></div>
+            <div class="product-info"><div class="product-name">GASOLGRILL BROIL KING ROYAL 340 SHADOW</div><div class="price">SEK 3,098</div><div class="was">Usually costs SEK 6,195</div><div class="saving">Save SEK 3,098</div></div>
+          </article>
+          <article class="product-card" data-product="Roborock Qrevo 2 Pro robot vacuum">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114876838.jpg" alt="Roborock robot vacuum" loading="lazy"><span class="discount">−44%</span></div>
+            <div class="product-info"><div class="product-name">Roborock Qrevo 2 Pro robotdammsugare</div><div class="price">SEK 3,990</div><div class="was">Usually costs SEK 7,217</div><div class="saving">Save SEK 3,227</div></div>
+          </article>
+          <article class="product-card" data-product="Wilfa Volo automatic espresso machine">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/108119127.jpg" alt="Wilfa espresso machine" loading="lazy"><span class="discount">−54%</span></div>
+            <div class="product-info"><div class="product-name">Wilfa Volo Automatisk espressomaskin</div><div class="price">SEK 1,999</div><div class="was">Usually costs SEK 4,419</div><div class="saving">Save SEK 2,420</div></div>
+          </article>
+          <article class="product-card" data-product="Le Grand Air loveseat sofa">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/61570560.jpg" alt="Le Grand Air loveseat" loading="lazy"><span class="discount">−36%</span></div>
+            <div class="product-info"><div class="product-name">Klädsel Till Le Grand Air Love Seat Linne, Morning Glow</div><div class="price">SEK 4,719</div><div class="was">Usually costs SEK 7,490</div><div class="saving">Save SEK 2,771</div></div>
+          </article>
+          <article class="product-card" data-product="Maserati Traguardo black steel wristwatch">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/149159089.jpg" alt="Maserati wristwatch" loading="lazy"><span class="discount">−52%</span></div>
+            <div class="product-info"><div class="product-name">Maserati Herrklocka R8873612006 Traguardo Svart/Stål Ø45 mm</div><div class="price">SEK 1,428</div><div class="was">Usually costs SEK 2,993</div><div class="saving">Save SEK 1,565</div></div>
+          </article>
+          <article class="product-card" data-product="Weber Pulse 1000 barbecue">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60368110.jpg" alt="Weber Pulse 1000 barbecue" loading="lazy"><span class="discount">−40%</span></div>
+            <div class="product-info"><div class="product-name">Weber Pulse 1000</div><div class="price">SEK 2,990</div><div class="was">Usually costs SEK 4,990</div><div class="saving">Save SEK 2,000</div></div>
+          </article>
+          <p class="empty-state" id="deals-empty">No matching products found.</p>
+        </div>
+      </section>
+
+      <section class="section" id="popular" aria-labelledby="popular-title">
+        <h2 class="section-heading" id="popular-title">What others are sniffing out</h2>
+        <p class="section-intro">The products most visitors have clicked through to a shop from in the last 14 days.</p>
+        <div class="product-grid" id="popular-grid">
+          <article class="product-card" data-product="Apple iPhone 17 Pro 256GB Silver">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114877080.jpg" alt="Apple iPhone 17 Pro" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">Apple iPhone 17 Pro 256GB - Silver</div><div class="availability">● In stock · 9 shops</div><div class="popular-price">from <strong>SEK 13,949</strong></div></div>
+          </article>
+          <article class="product-card" data-product="LG 77 OLED evo C5 4K TV">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114872445.jpg" alt="LG OLED television" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">LG 77&quot; OLED evo C5 – 4K TV</div><div class="availability">● In stock · 5 shops</div><div class="popular-price">from <strong>SEK 19,990</strong></div></div>
+          </article>
+          <article class="product-card" data-product="Apple AirPods 4 active noise cancellation">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114889723.jpg" alt="Apple AirPods 4" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">Apple AirPods 4 med aktiv brusreducering</div><div class="availability">● In stock · 12 shops</div><div class="popular-price">from <strong>SEK 1,969</strong></div></div>
+          </article>
+          <article class="product-card" data-product="ASUS Vivobook F1607CA-MB198W laptop">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60176172.jpg" alt="ASUS Vivobook laptop" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">ASUS Vivobook F1607CA-MB198W</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 12,999</strong></div></div>
+          </article>
+          <article class="product-card" data-product="Sapphire Radeon RX 9060 XT 16GB Pulse graphics card">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60384305.jpg" alt="Sapphire Radeon graphics card" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">Sapphire Radeon RX 9060 XT 16GB Pulse</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 9,170</strong></div></div>
+          </article>
+          <article class="product-card" data-product="CeraVe Foaming Cleanser 236 ml skincare">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/59146501.jpg" alt="CeraVe Foaming Cleanser" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">CeraVe Foaming Cleanser, 236 ml</div><div class="availability">● In stock · 13 shops</div><div class="popular-price">from <strong>SEK 111</strong></div></div>
+          </article>
+          <article class="product-card" data-product="CeraVe Facial Moisturising Lotion skincare">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/59146354.jpg" alt="CeraVe Facial Moisturising Lotion" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">CeraVe Facial Moisturising Lotion, 52 ml</div><div class="availability">● In stock · 15 shops</div><div class="popular-price">from <strong>SEK 118</strong></div></div>
+          </article>
+          <article class="product-card" data-product="AOC 27 Q27G42ZE gaming monitor">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60166748.jpg" alt="AOC gaming monitor" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">AOC AOC 27&quot; Q27G42ZE</div><div class="availability">● In stock · 7 shops</div><div class="popular-price">from <strong>SEK 2,517</strong></div></div>
+          </article>
+          <article class="product-card" data-product="Samsung Galaxy Tab A11 Plus WiFi 128GB">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114899820.jpg" alt="Samsung Galaxy Tab A11+" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">Samsung Galaxy Tab A11+ WiFi 128GB (grå)</div><div class="availability">● In stock · 11 shops</div><div class="popular-price">from <strong>SEK 2,740</strong></div></div>
+          </article>
+          <article class="product-card" data-product="LG 65 QNED 82B6A MiniLED 4K TV">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114872901.jpg" alt="LG QNED MiniLED television" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">LG 65&quot; QNED 82B6A MiniLED 4K TV (2026)</div><div class="availability">● In stock · 8 shops</div><div class="popular-price">from <strong>SEK 12,990</strong></div></div>
+          </article>
+          <article class="product-card" data-product="TCL 85 85T8D 4K QD Mini LED Google TV">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114873445.jpg" alt="TCL 85-inch television" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">TCL 85&quot; 85T8D / 4K / QD-Mini LED / 144Hz / Google TV</div><div class="availability">● In stock · 3 shops</div><div class="popular-price">from <strong>SEK 34,990</strong></div></div>
+          </article>
+          <article class="product-card" data-product="TCL 65 TV QD Mini LED 4K Dolby Vision">
+            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114873431.jpg" alt="TCL 65-inch television" loading="lazy"></div>
+            <div class="product-info popular-info"><div class="product-name">TCL 65&quot; TV QD-Mini LED 4K Dolby Vision 65T8D</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 11,990</strong></div></div>
+          </article>
+          <p class="empty-state" id="popular-empty">No matching products found.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#money-mark"/></svg>
+            <span>LowestPrice<span style="color:var(--pink-bright)">Sweden.se</span></span>
+          </div>
+          <p class="footer-copy">Compare prices from Swedish shops and fill the piggy bank.</p>
+          <p class="footer-copy">10,987,000+ products · 206 shops · prices updated daily</p>
+        </div>
+        <div><span class="footer-title">Popular</span><nav class="footer-links"><a href="#categories">Computer Components</a><a href="#categories">Audio &amp; Video</a><a href="#categories">Gaming</a><a href="#categories">Mobile &amp; Wearables</a><a href="#categories">All categories →</a></nav></div>
+        <div><span class="footer-title">LowestPriceSweden.se</span><nav class="footer-links"><a href="#deals">Today's deals</a><a href="#deals">Guides</a><a href="#top">About us</a><a href="#top">Contact</a><a href="#top">Press</a><a href="#top">For retailers</a></nav></div>
+        <div><span class="footer-title">Policy &amp; Terms</span><nav class="footer-links"><a href="#top">Privacy policy (in Swedish)</a><a href="#top">Terms (in Swedish)</a><a href="#top">How we rank (in Swedish)</a><a href="#top">Cookies (in Swedish)</a><a href="#top">Cookie settings</a></nav></div>
+      </div>
+      <div class="language"><span class="footer-title">Språk / Language</span><div class="footer-links" style="display:flex;gap:12px"><a href="#top">Svenska</a><a href="#top">English</a></div></div>
+      <p class="disclaimer">LowestPriceSweden.se may earn a commission when you shop through our links. It costs you nothing extra, and among the shops we show, a commission never moves a shop ahead of one shown at a lower price. Only at the exact same whole-krona price may a shop we have an agreement with go first. On the Black Week page, deals where a partner shop has the lowest price are shown first. <a href="#top">How we make money (in Swedish)</a></p>
+      <div class="footer-bottom">
+        <span>© 2026 LowestPriceSweden.se</span>
+        <div class="theme-options" role="group" aria-label="Choose theme">
+          <span>Theme</span>
+          <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const body = document.body;
+    const menuButton = document.getElementById("menu-button");
+    const drawer = document.getElementById("category-drawer");
+    const overlay = document.getElementById("drawer-overlay");
+
+    function setDrawer(open) {
+      drawer.classList.toggle("open", open);
+      overlay.classList.toggle("open", open);
+      drawer.setAttribute("aria-hidden", String(!open));
+      menuButton.setAttribute("aria-expanded", String(open));
+    }
+
+    menuButton.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
+    overlay.addEventListener("click", () => setDrawer(false));
+    drawer.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setDrawer(false)));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setDrawer(false);
+    });
+
+    function setTheme(theme) {
+      body.classList.toggle("light", theme === "light");
+      document.querySelectorAll("[data-theme]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.theme === theme));
+      });
+      document.getElementById("quick-theme").setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+    }
+
+    document.querySelectorAll("[data-theme]").forEach((button) => {
+      button.addEventListener("click", () => setTheme(button.dataset.theme));
+    });
+    document.getElementById("quick-theme").addEventListener("click", () => {
+      setTheme(body.classList.contains("light") ? "dark" : "light");
+    });
+
+    const searchInput = document.getElementById("product-search");
+    const productCards = [...document.querySelectorAll(".product-card")];
+    function filterProducts() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const visibleByGrid = new Map();
+      productCards.forEach((card) => {
+        const match = card.dataset.product.toLocaleLowerCase().includes(query);
+        card.hidden = !match;
+        const grid = card.parentElement;
+        visibleByGrid.set(grid, (visibleByGrid.get(grid) || 0) + Number(match));
+      });
+      document.querySelectorAll(".empty-state").forEach((message) => {
+        message.style.display = visibleByGrid.get(message.parentElement) ? "none" : "block";
+      });
+    }
+    searchInput.addEventListener("input", filterProducts);
+    document.getElementById("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      filterProducts();
+      document.getElementById("deals").scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
