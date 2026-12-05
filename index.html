@@ -75,6 +75,19 @@
     .brand-money { width: 24px; height: 24px; }
     .brand-name { font-size: 11px; font-weight: 850; letter-spacing: -.35px; }
     .brand-name span { color: var(--pink-bright); }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .login-button {
+      height: 21px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-raised);
+      color: var(--ink);
+      font-size: 8px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .login-button:hover { border-color: var(--pink-bright); color: var(--pink-bright); }
     .coin {
       display: flex;
       flex-direction: column;
@@ -337,6 +350,63 @@
     .empty-state { display: none; grid-column: 1/-1; padding: 16px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); text-align: center; }
     .overlay { position: fixed; inset: 34px 0 0; z-index: 25; display: none; background: rgba(0,0,0,.45); }
     .overlay.open { display: block; }
+    .login-dialog {
+      width: min(390px, calc(100% - 28px));
+      max-width: none;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    .login-dialog::backdrop { background: rgba(9,6,8,.7); backdrop-filter: blur(2px); }
+    .login-content { position: relative; padding: 24px; }
+    .login-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface-raised);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .login-content .eyebrow { margin-bottom: 7px; font-size: 8px; }
+    .login-content h2 { margin: 0 32px 6px 0; font-size: 20px; letter-spacing: -.4px; }
+    .login-intro { margin: 0 0 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .login-form { display: grid; gap: 8px; }
+    .login-form label { margin-top: 3px; font-size: 10px; font-weight: 700; }
+    .login-form input {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .login-form input:focus { border-color: var(--pink-bright); }
+    .login-submit {
+      min-height: 38px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--pink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .login-status { min-height: 16px; margin: 10px 0 0; color: var(--pink-bright); font-size: 10px; line-height: 1.5; }
+    .login-notice { margin: 2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.5; }
 
     @media (min-width: 700px) {
       .site { padding: 0 20px; }
@@ -437,8 +507,29 @@
           <span class="coin"><strong>10M+</strong> products</span>
         </a>
       </div>
-      <button class="theme-icon" id="quick-theme" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button>
+      <div class="header-actions">
+        <button class="login-button" id="login-button" type="button" aria-haspopup="dialog" aria-controls="login-dialog">Log in</button>
+        <button class="theme-icon" id="quick-theme" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button>
+      </div>
     </header>
+
+    <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
+      <div class="login-content">
+        <button class="login-close" id="login-close" type="button" aria-label="Close sign-in dialog">×</button>
+        <span class="eyebrow">Welcome back</span>
+        <h2 id="login-title">Log in</h2>
+        <p class="login-intro">Sign in to your LowestPriceSweden.se account.</p>
+        <form class="login-form" id="login-form">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="login-submit" type="submit">Log in</button>
+        </form>
+        <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
+        <p class="login-notice">Demo only: authentication isn’t connected. No information is sent or saved.</p>
+      </div>
+    </dialog>
 
     <aside class="drawer" id="category-drawer" aria-label="Categories" aria-hidden="true">
       <h2>Categories</h2>
@@ -642,6 +733,29 @@
     const menuButton = document.getElementById("menu-button");
     const drawer = document.getElementById("category-drawer");
     const overlay = document.getElementById("drawer-overlay");
+    const loginButton = document.getElementById("login-button");
+    const loginDialog = document.getElementById("login-dialog");
+    const loginForm = document.getElementById("login-form");
+    const loginStatus = document.getElementById("login-status");
+
+    loginButton.addEventListener("click", () => {
+      loginStatus.textContent = "";
+      loginDialog.showModal();
+      document.getElementById("login-email").focus();
+    });
+    document.getElementById("login-close").addEventListener("click", () => loginDialog.close());
+    loginDialog.addEventListener("click", (event) => {
+      if (event.target === loginDialog) loginDialog.close();
+    });
+    loginDialog.addEventListener("close", () => {
+      loginForm.reset();
+      loginStatus.textContent = "";
+      loginButton.focus();
+    });
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      loginStatus.textContent = "Sign-in isn’t connected in this demo. No information was sent or saved.";
+    });
 
     function setDrawer(open) {
       drawer.classList.toggle("open", open);
@@ -654,7 +768,10 @@
     overlay.addEventListener("click", () => setDrawer(false));
     drawer.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setDrawer(false)));
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setDrawer(false);
+      if (event.key === "Escape") {
+        if (loginDialog.open) loginDialog.close();
+        setDrawer(false);
+      }
     });
 
     function setTheme(theme) {
