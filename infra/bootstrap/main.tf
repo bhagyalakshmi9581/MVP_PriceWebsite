@@ -89,7 +89,7 @@ resource "google_project_iam_member" "terraform_roles" {
 resource "google_billing_account_iam_member" "terraform_budget_admin" {
   count              = var.billing_account_id == "" ? 0 : 1
   billing_account_id = var.billing_account_id
-  role               = "roles/billing.budgetAdmin"
+  role               = "roles/billing.costsManager"
   member             = "serviceAccount:${google_service_account.terraform.email}"
 }
 
