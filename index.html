@@ -124,8 +124,9 @@
       border-radius: 12px;
       background: var(--hero);
     }
-    .hero-copy { position: relative; z-index: 1; width: min(72%, 570px); }
+    .hero-copy { position: relative; z-index: 1; width: 100%; }
     .hero h1 {
+      width: min(72%, 570px);
       max-width: 290px;
       margin: 0 0 7px;
       font-size: clamp(19px, 5.3vw, 29px);
@@ -134,6 +135,7 @@
       letter-spacing: -.55px;
     }
     .hero p {
+      width: min(72%, 570px);
       max-width: 385px;
       margin: 0 0 8px;
       color: #eee0e5;
@@ -150,9 +152,9 @@
     }
     .search {
       display: flex;
-      width: min(100%, 335px);
-      height: 28px;
-      margin-bottom: 7px;
+      width: min(72%, 520px);
+      height: 34px;
+      margin: 0 auto 7px;
       gap: 5px;
     }
     .search input {
@@ -164,7 +166,7 @@
       outline: none;
       background: #281d22;
       color: #fff;
-      font-size: 8px;
+      font-size: 9px;
     }
     body.light .search input { background: #fff; color: #26171d; }
     .search input:focus { border-color: var(--pink-bright); }
@@ -175,7 +177,7 @@
       border-radius: 8px;
       background: var(--pink);
       color: white;
-      font-size: 8px;
+      font-size: 9px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -415,7 +417,7 @@
       .brand-money { width: 28px; height: 28px; }
       .coin { width: 44px; height: 30px; }
       .hero { min-height: 225px; padding: 28px 34px; margin-top: 12px; }
-      .hero-copy { width: min(67%, 640px); }
+      .hero-copy { width: 100%; }
       .hero h1 { font-size: 38px; max-width: 460px; }
       .hero p { font-size: 13px; }
       .hero-money { width: 145px; height: 145px; top: 36px; right: 8%; }
@@ -467,7 +469,7 @@
     @media (max-width: 350px) {
       .hero { padding-right: 12px; padding-left: 12px; }
       .hero-money { right: 8px; width: 68px; height: 68px; }
-      .hero-copy { width: 76%; }
+      .hero-copy { width: 100%; }
       .product-grid { gap: 5px; }
       .product-visual { height: 70px; }
       .product-name { font-size: 6.5px; }
