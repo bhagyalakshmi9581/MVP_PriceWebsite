@@ -1,0 +1,52 @@
+name: Validate static site
+
+on:
+  push:
+    branches:
+      - dev
+      - test
+      - prod
+  pull_request:
+    branches:
+      - dev
+      - test
+      - prod
+
+permissions:
+  contents: read
+
+jobs:
+  check-html:
+    name: check-html
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check HTML document structure
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class DocumentParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.tags = set()
+
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag)
+
+          source = Path("index.html")
+          if not source.is_file():
+              raise SystemExit("index.html is missing")
+
+          parser = DocumentParser()
+          parser.feed(source.read_text(encoding="utf-8"))
+          parser.close()
+
+          missing = {"html", "head", "body"} - parser.tags
+          if missing:
+              raise SystemExit(f"Missing document elements: {', '.join(sorted(missing))}")
+
+          print("index.html has the required document elements")
+          PY
