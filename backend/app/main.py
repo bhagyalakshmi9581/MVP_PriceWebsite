@@ -1,0 +1,401 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.config import settings
+from app.database import get_session
+from app.models import Cart, CartItem, Offer, OrderItem, OrderRequest, Product, utc_now
+from app.schemas import (
+    CartCreateResponse,
+    CartItemAdd,
+    CartItemUpdate,
+    CartItemView,
+    CartView,
+    CatalogSummary,
+    OrderCreate,
+    OrderResponse,
+    OrderStatusResponse,
+    OfferView,
+    ProductSearchResponse,
+    ProductView,
+)
+
+IN_STOCK_VALUES = {"InStock", "LimitedAvailability", "OnlineOnly"}
+ORDER_MESSAGE = (
+    "Your request was received. No payment has been taken and retailer fulfillment "
+    "has not been arranged."
+)
+
+app = FastAPI(
+    title="LowestPriceSweden API",
+    version="1.0.0",
+    description="Product search, manual catalog imports, carts, and pending order requests.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
+
+
+def _availability_code(value: str) -> str:
+    return value.rsplit("/", 1)[-1]
+
+
+def _is_in_stock(offer: Offer) -> bool:
+    return _availability_code(offer.availability) in IN_STOCK_VALUES
+
+
+def _offer_view(offer: Offer) -> OfferView:
+    return OfferView(
+        id=offer.id,
+        product_id=offer.product_id,
+        product_name=offer.product_name,
+        retailer=offer.retailer,
+        price=offer.price,
+        shipping_price=offer.shipping_price,
+        currency=offer.currency,
+        availability=offer.availability,
+        product_url=offer.product_url,
+        checked_at=offer.checked_at,
+        imported_at=offer.imported_at,
+        in_stock=_is_in_stock(offer),
+    )
+
+
+def _product_view(product: Product) -> ProductView:
+    offers = sorted(
+        product.offers,
+        key=lambda item: (not _is_in_stock(item), item.price, item.retailer.casefold()),
+    )
+    stocked_prices = [offer.price for offer in offers if _is_in_stock(offer)]
+    return ProductView(
+        gtin=product.gtin,
+        name=product.name,
+        description=product.description,
+        image_url=product.image_url,
+        lowest_price=min(stocked_prices) if stocked_prices else None,
+        currency=offers[0].currency if offers else "SEK",
+        offers=[_offer_view(offer) for offer in offers],
+    )
+
+
+def _load_cart(session: Session, cart_id: str) -> Cart:
+    cart = session.scalar(
+        select(Cart)
+        .options(selectinload(Cart.items).selectinload(CartItem.offer).selectinload(Offer.product))
+        .where(Cart.id == cart_id)
+        .execution_options(populate_existing=True)
+    )
+    if cart is None:
+        raise HTTPException(status_code=404, detail="Cart not found")
+    return cart
+
+
+def _cart_view(cart: Cart) -> CartView:
+    items: list[CartItemView] = []
+    total = Decimal("0.00")
+    for item in cart.items:
+        offer = item.offer
+        line_total = offer.price * item.quantity
+        total += line_total
+        items.append(
+            CartItemView(
+                item_id=item.id,
+                gtin=offer.gtin,
+                product_name=offer.product_name,
+                retailer=offer.retailer,
+                product_id=offer.product_id,
+                product_url=offer.product_url,
+                unit_price=offer.price,
+                currency=offer.currency,
+                quantity=item.quantity,
+                line_total=line_total,
+            )
+        )
+    return CartView(
+        cart_id=cart.id,
+        status=cart.status,
+        currency="SEK",
+        total=total,
+        items=items,
+    )
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+@app.get("/api/v1/healthz")
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/catalog/summary", response_model=CatalogSummary)
+def catalog_summary(session: Session = Depends(get_session)) -> CatalogSummary:
+    product_count = session.scalar(select(func.count(func.distinct(Offer.gtin)))) or 0
+    offer_count = session.scalar(select(func.count(Offer.id))) or 0
+    last_imported_at = session.scalar(select(func.max(Offer.imported_at)))
+    return CatalogSummary(
+        product_count=product_count,
+        offer_count=offer_count,
+        last_imported_at=last_imported_at,
+    )
+
+
+@app.get("/api/v1/products", response_model=ProductSearchResponse)
+def search_products(
+    q: str = Query(default="", max_length=200),
+    limit: int = Query(default=30, ge=1, le=100),
+    session: Session = Depends(get_session),
+) -> ProductSearchResponse:
+    statement = (
+        select(Product)
+        .options(selectinload(Product.offers))
+        .where(Product.offers.any())
+    )
+    search_term = q.strip()
+    if search_term:
+        pattern = f"%{search_term}%"
+        statement = statement.where(
+            or_(
+                Product.gtin.ilike(pattern),
+                Product.name.ilike(pattern),
+                Product.description.ilike(pattern),
+                Product.offers.any(Offer.retailer.ilike(pattern)),
+                Product.offers.any(Offer.product_id.ilike(pattern)),
+                Product.offers.any(Offer.product_name.ilike(pattern)),
+            )
+        )
+    products = list(session.scalars(statement))
+    products.sort(
+        key=lambda product: (
+            min(
+                (
+                    offer.price
+                    for offer in product.offers
+                    if _is_in_stock(offer)
+                ),
+                default=Decimal("Infinity"),
+            ),
+            product.name.casefold(),
+        )
+    )
+    return ProductSearchResponse(
+        query=search_term,
+        results=[_product_view(product) for product in products[:limit]],
+    )
+
+
+@app.get("/api/v1/products/{gtin}", response_model=ProductView)
+def get_product(gtin: str, session: Session = Depends(get_session)) -> ProductView:
+    product = session.scalar(
+        select(Product)
+        .options(selectinload(Product.offers))
+        .where(Product.gtin == gtin)
+    )
+    if product is None or not product.offers:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return _product_view(product)
+
+
+@app.post(
+    "/api/v1/carts",
+    response_model=CartCreateResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_cart(session: Session = Depends(get_session)) -> CartCreateResponse:
+    cart = Cart(id=str(uuid4()), status="active")
+    session.add(cart)
+    session.commit()
+    return CartCreateResponse(cart_id=cart.id, status=cart.status)
+
+
+@app.get("/api/v1/carts/{cart_id}", response_model=CartView)
+def get_cart(cart_id: str, session: Session = Depends(get_session)) -> CartView:
+    return _cart_view(_load_cart(session, cart_id))
+
+
+@app.post("/api/v1/carts/{cart_id}/items", response_model=CartView)
+def add_cart_item(
+    cart_id: str,
+    request: CartItemAdd,
+    session: Session = Depends(get_session),
+) -> CartView:
+    cart = _load_cart(session, cart_id)
+    if cart.status != "active":
+        raise HTTPException(status_code=409, detail="This cart has already been submitted")
+    offer = session.scalar(
+        select(Offer)
+        .options(selectinload(Offer.product))
+        .where(
+            Offer.retailer == request.retailer,
+            Offer.product_id == request.product_id,
+        )
+    )
+    if offer is None:
+        raise HTTPException(status_code=404, detail="Offer not found")
+    if not _is_in_stock(offer):
+        raise HTTPException(status_code=409, detail="This offer is not currently in stock")
+    item = session.scalar(
+        select(CartItem).where(CartItem.cart_id == cart.id, CartItem.offer_id == offer.id)
+    )
+    if item is None:
+        item = CartItem(
+            id=str(uuid4()),
+            cart_id=cart.id,
+            offer_id=offer.id,
+            quantity=request.quantity,
+        )
+        session.add(item)
+    elif item.quantity + request.quantity > 99:
+        raise HTTPException(status_code=422, detail="Maximum quantity per offer is 99")
+    else:
+        item.quantity += request.quantity
+    cart.updated_at = utc_now()
+    session.commit()
+    return _cart_view(_load_cart(session, cart_id))
+
+
+@app.patch("/api/v1/carts/{cart_id}/items/{item_id}", response_model=CartView)
+def update_cart_item(
+    cart_id: str,
+    item_id: str,
+    request: CartItemUpdate,
+    session: Session = Depends(get_session),
+) -> CartView:
+    cart = _load_cart(session, cart_id)
+    if cart.status != "active":
+        raise HTTPException(status_code=409, detail="This cart has already been submitted")
+    item = session.scalar(
+        select(CartItem).where(CartItem.id == item_id, CartItem.cart_id == cart_id)
+    )
+    if item is None:
+        raise HTTPException(status_code=404, detail="Cart item not found")
+    item.quantity = request.quantity
+    cart.updated_at = utc_now()
+    session.commit()
+    return _cart_view(_load_cart(session, cart_id))
+
+
+@app.delete("/api/v1/carts/{cart_id}/items/{item_id}", response_model=CartView)
+def remove_cart_item(
+    cart_id: str,
+    item_id: str,
+    session: Session = Depends(get_session),
+) -> CartView:
+    cart = _load_cart(session, cart_id)
+    if cart.status != "active":
+        raise HTTPException(status_code=409, detail="This cart has already been submitted")
+    item = session.scalar(
+        select(CartItem).where(CartItem.id == item_id, CartItem.cart_id == cart_id)
+    )
+    if item is None:
+        raise HTTPException(status_code=404, detail="Cart item not found")
+    session.delete(item)
+    cart.updated_at = utc_now()
+    session.commit()
+    return _cart_view(_load_cart(session, cart_id))
+
+
+@app.post(
+    "/api/v1/orders",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_order_request(
+    request: OrderCreate,
+    session: Session = Depends(get_session),
+) -> OrderResponse:
+    cart = _load_cart(session, request.cart_id)
+    if cart.status != "active":
+        raise HTTPException(status_code=409, detail="This cart has already been submitted")
+    if not cart.items:
+        raise HTTPException(status_code=422, detail="Cannot submit an empty cart")
+
+    now = datetime.now(timezone.utc)
+    oldest_allowed = now - timedelta(hours=settings.offer_max_age_hours)
+    for item in cart.items:
+        offer = item.offer
+        if not _is_in_stock(offer):
+            raise HTTPException(
+                status_code=409,
+                detail=f"The {offer.retailer} offer for {offer.product_name} is no longer in stock",
+            )
+        if _as_utc(offer.checked_at) < oldest_allowed:
+            raise HTTPException(
+                status_code=409,
+                detail=f"The {offer.retailer} price for {offer.product_name} is stale; refresh the feed",
+            )
+
+    total = sum(
+        (item.offer.price * item.quantity for item in cart.items),
+        start=Decimal("0.00"),
+    )
+    order = OrderRequest(
+        id=str(uuid4()),
+        cart_id=cart.id,
+        status="pending_review",
+        customer_name=request.customer_name,
+        email=str(request.email),
+        phone=request.phone,
+        address_line1=request.address_line1,
+        address_line2=request.address_line2,
+        city=request.city,
+        postal_code=request.postal_code,
+        country=request.country,
+        total=total,
+        currency="SEK",
+        created_at=now,
+    )
+    for item in cart.items:
+        offer = item.offer
+        order.items.append(
+            OrderItem(
+                id=str(uuid4()),
+                gtin=offer.gtin,
+                product_name=offer.product_name,
+                retailer=offer.retailer,
+                product_id=offer.product_id,
+                product_url=offer.product_url,
+                unit_price=offer.price,
+                currency=offer.currency,
+                quantity=item.quantity,
+            )
+        )
+    cart.status = "submitted"
+    cart.updated_at = now
+    session.add(order)
+    session.commit()
+    return OrderResponse(
+        order_id=order.id,
+        status=order.status,
+        total=order.total,
+        currency=order.currency,
+        created_at=order.created_at,
+        message=ORDER_MESSAGE,
+    )
+
+
+@app.get("/api/v1/orders/{order_id}", response_model=OrderStatusResponse)
+def get_order_status(
+    order_id: str,
+    session: Session = Depends(get_session),
+) -> OrderStatusResponse:
+    order = session.get(OrderRequest, order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order request not found")
+    return OrderStatusResponse(
+        order_id=order.id,
+        status=order.status,
+        total=order.total,
+        currency=order.currency,
+        created_at=order.created_at,
+    )
