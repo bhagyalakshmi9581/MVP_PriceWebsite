@@ -15,11 +15,14 @@ def main() -> int:
         parser.error("--api-base-url must be an HTTPS origin without a path")
 
     source = args.input.read_text(encoding="utf-8")
-    if "__API_BASE_URL__" not in source:
+    placeholder = '<meta name="api-base-url" content="__API_BASE_URL__">'
+    if placeholder not in source:
         raise SystemExit("The API URL placeholder is missing from index.html")
+    api_base_url = args.api_base_url.rstrip("/")
+    configured_meta_tag = f'<meta name="api-base-url" content="{api_base_url}">'
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        source.replace("__API_BASE_URL__", args.api_base_url.rstrip("/")),
+        source.replace(placeholder, configured_meta_tag, 1),
         encoding="utf-8",
     )
     return 0
