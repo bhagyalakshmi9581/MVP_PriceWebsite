@@ -1,0 +1,4 @@
+project_id         = "your-single-production-project-id"
+region             = "europe-north1"
+github_repository  = "bhagyalakshmi9581/MVP_PriceWebsite"
+database_tier      = "db-perf-optimized-N-2"
