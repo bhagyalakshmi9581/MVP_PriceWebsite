@@ -82,7 +82,7 @@ resource "google_sql_database_instance" "catalog" {
       start_time                     = "03:00"
       transaction_log_retention_days = 7
       backup_retention_settings {
-        retained_backups = 7
+        retained_backups = 8
         retention_unit   = "COUNT"
       }
     }
