@@ -222,38 +222,25 @@ after reviewing the plan and expected charges.
 
 ### Import a feed in Cloud Run
 
-Upload the JSON feed to the private staging bucket:
+Save an authorized feed as a UTF-8 JSON array in the repository root as
+`feed.json`. The file is Git-ignored. From the repository root, run:
 
-```bash
-gcloud storage cp feed.json gs://mvp-lowprise-project-lowestprice-feed/feed.json
+```powershell
+.\scripts\import-feed.ps1
 ```
 
-Deploy and execute an import job using the dedicated importer identity. The
-default is dry-run; replace `--dry-run` with `--commit` only when you intend to
-write the feed to the catalog:
+The script uploads the file to the private staging bucket, deploys or updates
+the `lowestprice-feed-import` Cloud Run Job using the currently deployed API
+image, and executes it. Dry-run is the default: it validates the records without
+changing products or offers. Review the job output, then explicitly commit
+valid offers to the catalog with:
 
-```bash
-IMAGE="$(terraform -chdir=infra/terraform output -raw artifact_registry_image_prefix)/api:YOUR_IMAGE_TAG"
-SQL_INSTANCE="$(terraform -chdir=infra/terraform output -raw cloud_sql_instance_connection_name)"
-NETWORK="$(terraform -chdir=infra/terraform output -raw vpc_network_name)"
-SUBNET="$(terraform -chdir=infra/terraform output -raw vpc_subnet_name)"
-IMPORTER="$(terraform -chdir=infra/terraform output -raw feed_importer_workload_service_account)"
-
-gcloud run jobs deploy lowestprice-feed-import \
-  --image="$IMAGE" \
-  --region=europe-north1 \
-  --project=mvp-lowprise-project \
-  --service-account="$IMPORTER" \
-  --command=python \
-  --args="-m,app.import_feed,--source=gs://mvp-lowprise-project-lowestprice-feed/feed.json,--dry-run" \
-  --set-secrets=DATABASE_URL=lowestprice-database-url:latest \
-  --set-cloudsql-instances="$SQL_INSTANCE" \
-  --network="$NETWORK" \
-  --subnet="$SUBNET" \
-  --vpc-egress=private-ranges-only \
-  --max-retries=0
-gcloud run jobs execute lowestprice-feed-import \
-  --region=europe-north1 \
-  --project=mvp-lowprise-project \
-  --wait
+```powershell
+.\scripts\import-feed.ps1 -Commit
 ```
+
+You can provide a different feed path with `-FeedPath`. The script requires
+Terraform outputs from the initialized production backend, `gcloud`
+authentication, and an existing deployed `lowestprice-api` service. API
+deployment already runs database migrations; this script handles the feed
+import job only.
