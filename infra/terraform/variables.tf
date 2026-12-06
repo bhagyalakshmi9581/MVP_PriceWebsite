@@ -20,22 +20,10 @@ variable "github_repository" {
   default     = "bhagyalakshmi9581/MVP_PriceWebsite"
 }
 
-variable "billing_account_id" {
-  description = "Optional billing account ID used to create a monthly budget."
-  type        = string
-  default     = ""
-}
-
-variable "monthly_budget_usd" {
-  description = "Monthly budget alert threshold in USD."
-  type        = number
-  default     = 100
-}
-
 variable "database_tier" {
   description = "Cloud SQL machine tier. Review current regional pricing before apply."
   type        = string
-  default     = "db-custom-1-3840"
+  default     = "db-perf-optimized-N-2"
 }
 
 variable "labels" {

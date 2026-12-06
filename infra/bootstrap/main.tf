@@ -20,12 +20,6 @@ variable "region" {
   default     = "europe-north1"
 }
 
-variable "billing_account_id" {
-  description = "Optional billing account that the Terraform automation identity may manage budgets for."
-  type        = string
-  default     = ""
-}
-
 locals {
   terraform_roles = toset([
     "roles/artifactregistry.admin",
@@ -84,13 +78,6 @@ resource "google_project_iam_member" "terraform_roles" {
   project  = var.project_id
   role     = each.value
   member   = "serviceAccount:${google_service_account.terraform.email}"
-}
-
-resource "google_billing_account_iam_member" "terraform_budget_admin" {
-  count              = var.billing_account_id == "" ? 0 : 1
-  billing_account_id = var.billing_account_id
-  role               = "roles/billing.costsManager"
-  member             = "serviceAccount:${google_service_account.terraform.email}"
 }
 
 resource "google_storage_bucket_iam_member" "terraform_state_access" {

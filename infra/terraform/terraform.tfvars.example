@@ -1,6 +1,4 @@
 project_id         = "your-single-production-project-id"
 region             = "europe-north1"
 github_repository  = "bhagyalakshmi9581/MVP_PriceWebsite"
-billing_account_id = ""
-monthly_budget_usd = 100
-database_tier      = "db-custom-1-3840"
+database_tier      = "db-perf-optimized-N-2"

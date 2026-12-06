@@ -113,12 +113,12 @@ The MVP uses GitHub Pages for the static frontend and Cloud Run for the
 public API. Cloud Run provides an HTTPS `run.app` URL, so no custom domain is
 required and browsers can securely call the API from GitHub Pages. Terraform
 also provisions private-IP Cloud SQL for PostgreSQL, VPC networking,
-Artifact Registry, Secret Manager, a feed-staging bucket, Workload Identity
-Federation, and a monthly billing budget alert. Cloud Run scales to zero; Cloud
-SQL and other infrastructure can still incur ongoing charges. The `$100`
-budget is an alert threshold, not a spending cap. The default Cloud SQL tier is
-`db-custom-1-3840`; review regional prices and choose a supported tier before
-applying.
+Artifact Registry, Secret Manager, a feed-staging bucket, and Workload Identity
+Federation. No budget alert is provisioned; monitor billing directly in Google
+Cloud. Cloud Run scales to zero, but Cloud SQL and other infrastructure can
+still incur ongoing charges. The default Cloud SQL tier is
+`db-perf-optimized-N-2` in the Cloud SQL Enterprise Plus edition; review
+regional prices before applying.
 
 ### Prepare and bootstrap in Cloud Shell
 
@@ -142,14 +142,11 @@ versioned Terraform state bucket and the automation service account:
 ```bash
 terraform -chdir=infra/bootstrap init
 terraform -chdir=infra/bootstrap apply \
-  -var="project_id=mvp-lowprise-project" \
-  -var="billing_account_id=YOUR_BILLING_ACCOUNT_ID"
+  -var="project_id=mvp-lowprise-project"
 ```
 
-The bootstrap state remains local in Cloud Shell; retain and protect it. The
-billing account ID is the value you supplied in this chat. Create the production
-backend configuration and variables file (replace the billing account
-placeholder with that value):
+The bootstrap state remains local in Cloud Shell; retain and protect it. Create
+the production backend configuration and variables file:
 
 ```bash
 cat > infra/terraform/backend.hcl <<'EOF'
@@ -161,9 +158,7 @@ cat > infra/terraform/terraform.tfvars <<'EOF'
 project_id         = "mvp-lowprise-project"
 region             = "europe-north1"
 github_repository  = "bhagyalakshmi9581/MVP_PriceWebsite"
-billing_account_id = "YOUR_BILLING_ACCOUNT_ID"
-monthly_budget_usd = 100
-database_tier      = "db-custom-1-3840"
+database_tier      = "db-perf-optimized-N-2"
 EOF
 ```
 
@@ -200,9 +195,7 @@ the output values.
 | `GCP_VPC_NETWORK` | `vpc_network_name` |
 | `GCP_VPC_SUBNET` | `vpc_subnet_name` |
 | `ARTIFACT_REGISTRY_REPOSITORY` | `artifact_registry_repository` |
-| `GCP_BILLING_ACCOUNT_ID` | Your billing account ID |
-| `MONTHLY_BUDGET_USD` | `100` |
-| `CLOUD_SQL_TIER` | `db-custom-1-3840` or the tier you chose |
+| `CLOUD_SQL_TIER` | `db-perf-optimized-N-2` or the tier you chose |
 | `FRONTEND_ORIGIN` | `https://bhagyalakshmi9581.github.io` |
 
 Protect the GitHub `production` environment and set GitHub Pages to use

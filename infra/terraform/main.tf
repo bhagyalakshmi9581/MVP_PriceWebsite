@@ -5,14 +5,9 @@ provider "google" {
 
 provider "random" {}
 
-data "google_project" "current" {
-  project_id = var.project_id
-}
-
 locals {
   required_services = toset([
     "artifactregistry.googleapis.com",
-    "billingbudgets.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "compute.googleapis.com",
     "iam.googleapis.com",
@@ -73,6 +68,7 @@ resource "google_sql_database_instance" "catalog" {
   deletion_protection = true
 
   settings {
+    edition           = "ENTERPRISE_PLUS"
     tier              = var.database_tier
     availability_type = "ZONAL"
     disk_type         = "PD_SSD"
@@ -192,7 +188,7 @@ resource "google_storage_bucket_iam_member" "feed_importer_reader" {
 
 resource "google_iam_workload_identity_pool" "github" {
   workload_identity_pool_id = "github-actions"
-  display_name              = "GitHub Actions production deployment"
+  display_name              = "Gitactionsprod"
   description               = "OIDC identity pool restricted to the prod branch."
   disabled                  = false
 }
@@ -200,7 +196,7 @@ resource "google_iam_workload_identity_pool" "github" {
 resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github-prod"
-  display_name                       = "LowestPriceSweden prod branch"
+  display_name                       = "LowestPriceSweden"
 
   attribute_mapping = {
     "google.subject"       = "assertion.sub"
@@ -264,32 +260,4 @@ resource "google_secret_manager_secret_iam_member" "importer_database_secret" {
   secret_id = google_secret_manager_secret.database_url.id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.feed_importer.email}"
-}
-
-resource "google_billing_budget" "monthly" {
-  count           = var.billing_account_id == "" ? 0 : 1
-  billing_account = var.billing_account_id
-  display_name    = "LowestPriceSweden monthly production budget"
-
-  budget_filter {
-    projects = ["projects/${data.google_project.current.number}"]
-  }
-
-  amount {
-    specified_amount {
-      currency_code = "USD"
-      units         = tostring(floor(var.monthly_budget_usd))
-      nanos         = floor((var.monthly_budget_usd - floor(var.monthly_budget_usd)) * 1000000000)
-    }
-  }
-
-  threshold_rules {
-    threshold_percent = 0.5
-  }
-  threshold_rules {
-    threshold_percent = 0.9
-  }
-  threshold_rules {
-    threshold_percent = 1.0
-  }
 }
