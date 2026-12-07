@@ -27,8 +27,16 @@ python -m http.server 5500
 ```
 
 Open <http://127.0.0.1:5500>. The local frontend uses the API at
-`http://127.0.0.1:8000`. Interactive API documentation is at
-<http://127.0.0.1:8000/docs>.
+`http://127.0.0.1:8000`. API documentation is available at:
+
+- Swagger UI: <http://127.0.0.1:8000/docs> or <http://127.0.0.1:8000/swagger>
+- ReDoc: <http://127.0.0.1:8000/redoc>
+- OpenAPI JSON: <http://127.0.0.1:8000/openapi.json> or
+  <http://127.0.0.1:8000/swagger.json>
+
+After deployment, append the same paths to the Cloud Run service URL. To add
+the API to SwaggerHub, import the deployed `/openapi.json` URL into your
+SwaggerHub workspace.
 
 ## Product feed
 
