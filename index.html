@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#130f12">
+  <meta name="api-base-url" content="__API_BASE_URL__">
   <title>LowestPriceSweden.se — Compare prices and find the best price</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -77,13 +78,13 @@
     .brand-name span { color: var(--pink-bright); }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .login-button {
-      height: 21px;
+      height: 22px;
       padding: 0 8px;
       border: 1px solid var(--border);
       border-radius: 999px;
       background: var(--surface-raised);
       color: var(--ink);
-      font-size: 8px;
+      font-size: 10px;
       font-weight: 750;
       cursor: pointer;
     }
@@ -300,11 +301,6 @@
     .price { margin-top: 2px; font-size: 8.5px; font-weight: 850; white-space: nowrap; }
     .was { overflow: hidden; margin-top: 1px; color: var(--muted); font-size: 5.5px; text-overflow: ellipsis; white-space: nowrap; }
     .saving { margin-top: 1px; color: var(--green); font-size: 5.5px; font-weight: 700; white-space: nowrap; }
-    .popular-info { min-height: 58px; }
-    .availability { margin-top: 3px; color: var(--green); font-size: 6px; white-space: nowrap; }
-    .popular-price { margin-top: 3px; color: var(--muted); font-size: 7px; white-space: nowrap; }
-    .popular-price strong { color: var(--ink); font-size: 8px; }
-
     .footer {
       margin: 20px -7px 0;
       padding: 14px 10px 10px;
@@ -383,6 +379,7 @@
     .login-content h2 { margin: 0 32px 6px 0; font-size: 20px; letter-spacing: -.4px; }
     .login-intro { margin: 0 0 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .login-form { display: grid; gap: 8px; }
+    .login-form[hidden] { display: none; }
     .login-form label { margin-top: 3px; font-size: 10px; font-weight: 700; }
     .login-form input {
       width: 100%;
@@ -409,6 +406,64 @@
     }
     .login-status { min-height: 16px; margin: 10px 0 0; color: var(--pink-bright); font-size: 10px; line-height: 1.5; }
     .login-notice { margin: 2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.5; }
+    .cart-button {
+      min-height: 22px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-raised);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .cart-button:hover { border-color: var(--pink-bright); color: var(--pink-bright); }
+    .cart-dialog { max-height: 92vh; overflow-y: auto; }
+    .catalog-status { min-height: 16px; margin: 5px 0 10px; color: var(--muted); font-size: 9px; }
+    .catalog-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 10px; }
+    .catalog-card { padding: 10px; }
+    .catalog-card .product-info { padding: 0; }
+    .catalog-card .product-name { min-height: 0; font-size: 12px; }
+    .catalog-product-image { display: block; width: 100%; max-height: 160px; margin-bottom: 8px; border-radius: 6px; background: #fff; object-fit: contain; }
+    .catalog-description { margin: 6px 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .catalog-gtin { margin: 4px 0; color: var(--faint); font-size: 9px; }
+    .catalog-lowest { margin: 6px 0; color: var(--green); font-size: 13px; font-weight: 800; }
+    .offer-list { display: grid; gap: 6px; margin-top: 8px; }
+    .offer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .offer-retailer { min-width: 0; color: var(--muted); font-size: 9px; }
+    .offer-retailer strong { display: block; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+    .offer-retailer span { display: block; }
+    .offer-actions { display: flex; align-items: center; gap: 5px; }
+    .offer-price { color: var(--ink); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .offer-action, .cart-quantity button {
+      min-height: 25px;
+      padding: 0 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--ink);
+      font-size: 9px;
+      cursor: pointer;
+    }
+    .offer-action.primary { border-color: var(--pink); background: var(--pink); color: #fff; }
+    .offer-action:disabled { opacity: .5; cursor: not-allowed; }
+    .cart-items { display: grid; gap: 9px; margin: 12px 0; }
+    .cart-item { padding: 9px 0; border-top: 1px solid var(--border); }
+    .cart-item-title { margin: 0 0 4px; font-size: 11px; font-weight: 750; }
+    .cart-item-meta { margin: 0; color: var(--muted); font-size: 9px; }
+    .cart-item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    .cart-quantity { display: flex; align-items: center; gap: 6px; }
+    .cart-total { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 800; }
+    .cart-shipping-note { margin: 5px 0 12px; color: var(--faint); font-size: 9px; }
+    .order-confirmation { padding: 12px; border: 1px solid var(--green); border-radius: 8px; color: var(--ink); }
+    .order-confirmation strong { color: var(--green); }
 
     @media (min-width: 700px) {
       .site { padding: 0 20px; }
@@ -448,9 +503,6 @@
       .product-name { min-height: 28px; font-size: 10px; }
       .price { font-size: 14px; }
       .was, .saving, .availability { font-size: 9px; }
-      .popular-info { min-height: 74px; }
-      .popular-price { font-size: 10px; }
-      .popular-price strong { font-size: 12px; }
       .footer { margin-right: -20px; margin-left: -20px; padding: 22px 24px 16px; }
       .footer-grid { gap: 24px; }
       .footer-brand { font-size: 14px; }
@@ -506,14 +558,46 @@
             <use href="#money-mark"/>
           </svg>
           <span class="brand-name">LowestPrice<span>Sweden.se</span></span>
-          <span class="coin"><strong>10M+</strong> products</span>
+          <span class="coin"><strong id="coin-products">—</strong> products</span>
         </a>
       </div>
       <div class="header-actions">
+        <button class="cart-button" id="cart-button" type="button" aria-haspopup="dialog" aria-controls="cart-dialog">Cart (<span id="cart-count">0</span>)</button>
         <button class="login-button" id="login-button" type="button" aria-haspopup="dialog" aria-controls="login-dialog">Log in</button>
         <button class="theme-icon" id="quick-theme" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button>
       </div>
     </header>
+
+    <dialog class="login-dialog cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+      <div class="login-content">
+        <button class="login-close" id="cart-close" type="button" aria-label="Close cart">×</button>
+        <span class="eyebrow">Your selection</span>
+        <h2 id="cart-title">Shopping cart</h2>
+        <p class="login-intro">The subtotal includes product prices only. Shipping, payment, and delivery are not arranged here.</p>
+        <p class="login-status" id="cart-status" role="status" aria-live="polite"></p>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-total"><span>Product subtotal</span><span id="cart-total">SEK 0</span></div>
+        <p class="cart-shipping-note">This is an order request only. No payment or delivery is arranged on this site.</p>
+        <form class="login-form" id="checkout-form" hidden>
+          <label for="checkout-name">Full name</label>
+          <input id="checkout-name" name="customer_name" autocomplete="name" required maxlength="200">
+          <label for="checkout-email">Email</label>
+          <input id="checkout-email" name="email" type="email" autocomplete="email" required maxlength="320">
+          <label for="checkout-phone">Phone (optional)</label>
+          <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" maxlength="50">
+          <label for="checkout-address">Street address</label>
+          <input id="checkout-address" name="address_line1" autocomplete="address-line1" required maxlength="300">
+          <label for="checkout-address2">Address line 2 (optional)</label>
+          <input id="checkout-address2" name="address_line2" autocomplete="address-line2" maxlength="300">
+          <label for="checkout-city">City</label>
+          <input id="checkout-city" name="city" autocomplete="address-level2" required maxlength="150">
+          <label for="checkout-postal">Postal code</label>
+          <input id="checkout-postal" name="postal_code" autocomplete="postal-code" required maxlength="30">
+          <button class="login-submit" type="submit">Send order request</button>
+        </form>
+        <p class="login-notice">Your contact and address details are sent to the configured backend to create this request.</p>
+      </div>
+    </dialog>
 
     <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
       <div class="login-content">
@@ -546,15 +630,15 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <h1 id="hero-title">Compare prices and find the best price</h1>
-          <p>We compare prices from 206 shops and show where it is cheapest — you then buy straight from the shop. The pig roots around, you save.</p>
+          <p>Search products from the latest manually imported retailer feed. Prices and stock can change, so confirm details with the retailer.</p>
           <form class="search" id="search-form" role="search">
             <input id="product-search" type="search" placeholder="What do you want to buy? Eg. 75 inch TV" aria-label="Search products">
             <button type="submit">Search</button>
           </form>
           <div class="stats" aria-label="Price comparison statistics">
-            <span class="stat"><strong>10.9 million</strong> products</span>
-            <span class="stat"><strong>206</strong> shops</span>
-            <span class="stat"><strong>Updated</strong> daily</span>
+            <span class="stat"><strong id="stat-products">—</strong> products</span>
+            <span class="stat"><strong id="stat-offers">—</strong> retailer offers</span>
+            <span class="stat"><strong id="stat-updated">—</strong> last feed import</span>
           </div>
         </div>
         <svg class="hero-money" viewBox="0 0 120 120" aria-hidden="true">
@@ -562,7 +646,7 @@
         </svg>
       </section>
 
-      <a class="gift" href="#popular">
+      <a class="gift" href="#deals">
         <span class="eyebrow">◉ Julklappslistan</span>
         <strong>Alla julklappar på en lista</strong>
         <p>Se vad allt kostar och var varje sak är billigast. Ingen inloggning.</p>
@@ -572,134 +656,31 @@
       <section class="section" id="categories" aria-labelledby="categories-title">
         <h2 class="section-heading" id="categories-title">Categories</h2>
         <div class="category-grid">
-          <a class="category" href="#popular"><strong>Audio &amp; Video</strong><span>171 160 products</span></a>
-          <a class="category" href="#popular"><strong>Car &amp; Tyres</strong><span>2 977 694 products</span></a>
-          <a class="category" href="#popular"><strong>Mobile &amp; Wearables</strong><span>128 069 products</span></a>
-          <a class="category" href="#popular"><strong>Computers &amp; Peripherals</strong><span>51 666 products</span></a>
-          <a class="category" href="#popular"><strong>Home &amp; Household</strong><span>33 205 products</span></a>
-          <a class="category all" href="#popular"><strong>All 32 →</strong><span>categories</span></a>
+          <a class="category" href="#deals"><strong>Audio &amp; Video</strong><span>Browse offers</span></a>
+          <a class="category" href="#deals"><strong>Car &amp; Tyres</strong><span>Browse offers</span></a>
+          <a class="category" href="#deals"><strong>Mobile &amp; Wearables</strong><span>Browse offers</span></a>
+          <a class="category" href="#deals"><strong>Computers &amp; Peripherals</strong><span>Browse offers</span></a>
+          <a class="category" href="#deals"><strong>Home &amp; Household</strong><span>Browse offers</span></a>
+          <a class="category all" href="#deals"><strong>Browse all →</strong><span>offers</span></a>
         </div>
       </section>
 
-      <section class="section" aria-label="How the pig works">
+      <section class="section" aria-label="How it works">
         <div class="steps">
-          <div class="step"><span class="step-number">1</span><p><strong>The pig does the digging.</strong>Every day we root through the prices at more than 200 shops.</p></div>
-          <div class="step"><span class="step-number">2</span><p><strong>You compare.</strong>For every product, the cheapest shop is listed first, with shipping if you want the total.</p></div>
-          <div class="step"><span class="step-number">3</span><p><strong>You buy from the shop.</strong>We don't sell anything ourselves, we just point the right way.</p></div>
+          <div class="step"><span class="step-number">1</span><p><strong>We import a product feed.</strong>Offers come from manually supplied retailer data.</p></div>
+          <div class="step"><span class="step-number">2</span><p><strong>You compare.</strong>Offers for the same GTIN are sorted from the lowest available price.</p></div>
+          <div class="step"><span class="step-number">3</span><p><strong>Send an order request.</strong>No payment or delivery is arranged by this MVP.</p></div>
         </div>
       </section>
 
       <section class="section" id="deals" aria-labelledby="deals-title">
-        <h2 class="section-heading" id="deals-title">Biggest price drops right now</h2>
-        <p class="section-intro">Compared with what items usually cost: the median of the lowest price across all shops over the last 30 days, or the median of the shop's own price if that is lower.</p>
-        <div class="product-grid" id="deal-grid">
-          <article class="product-card" data-product="HP EliteBoard G1a Next Gen AI PC Copilot PC">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60407615.jpg" alt="HP EliteBoard G1a keyboard computer" loading="lazy"><span class="discount">−48%</span></div>
-            <div class="product-info"><div class="product-name">HP EliteBoard G1a Next Gen AI PC - Copilot+ PC, AI PC</div><div class="price">SEK 17,999</div><div class="was">Usually costs SEK 34,856</div><div class="saving">Save SEK 16,857</div></div>
-          </article>
-          <article class="product-card" data-product="LG 75 QNED86B6B 4K QNED 144Hz Smart TV">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114873829.jpg" alt="LG QNED television" loading="lazy"><span class="discount">−50%</span></div>
-            <div class="product-info"><div class="product-name">LG 75&quot; 75QNED86B6B / 4K / QNED / 144Hz / Smart Tv (2026)</div><div class="price">SEK 12,990</div><div class="was">Usually costs SEK 25,990</div><div class="saving">Save SEK 13,000</div></div>
-          </article>
-          <article class="product-card" data-product="Samsung 55 TQ55QN70FAUXXC 4K Neo QLED Smart TV">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114872992.jpg" alt="Samsung Neo QLED television" loading="lazy"><span class="discount">−58%</span></div>
-            <div class="product-info"><div class="product-name">Samsung 55 TQ55QN70FAUXXC / 4K / Neo QLED / 144 Hz / Smart TV</div><div class="price">SEK 6,990</div><div class="was">Usually costs SEK 16,990</div><div class="saving">Save SEK 10,000</div></div>
-          </article>
-          <article class="product-card" data-product="Caso WineChef Pro 126-2D wine fridge">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60269843.jpg" alt="Caso wine fridge" loading="lazy"><span class="discount">−45%</span></div>
-            <div class="product-info"><div class="product-name">Caso WineChef Pro 126-2D Svart</div><div class="price">SEK 10,149</div><div class="was">Usually costs SEK 18,745</div><div class="saving">Save SEK 8,596</div></div>
-          </article>
-          <article class="product-card" data-product="AEG built-in oven BP700B">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/149179713.jpg" alt="AEG built-in oven" loading="lazy"><span class="discount">−43%</span></div>
-            <div class="product-info"><div class="product-name">AEG inbyggnadsugn BP700B</div><div class="price">SEK 10,098</div><div class="was">Usually costs SEK 17,995</div><div class="saving">Save SEK 7,897</div></div>
-          </article>
-          <article class="product-card" data-product="MSI Modern 14 F1MG-864NEU laptop">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60181692.jpg" alt="MSI Modern 14 laptop" loading="lazy"><span class="discount">−46%</span></div>
-            <div class="product-info"><div class="product-name">MSI Modern 14 F1MG-864NEU</div><div class="price">SEK 6,990</div><div class="was">Usually costs SEK 12,990</div><div class="saving">Save SEK 6,000</div></div>
-          </article>
-          <article class="product-card" data-product="Broil King Royal 340 Shadow gas grill">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/115115187.jpg" alt="Broil King gas grill" loading="lazy"><span class="discount">−50%</span></div>
-            <div class="product-info"><div class="product-name">GASOLGRILL BROIL KING ROYAL 340 SHADOW</div><div class="price">SEK 3,098</div><div class="was">Usually costs SEK 6,195</div><div class="saving">Save SEK 3,098</div></div>
-          </article>
-          <article class="product-card" data-product="Roborock Qrevo 2 Pro robot vacuum">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/114876838.jpg" alt="Roborock robot vacuum" loading="lazy"><span class="discount">−44%</span></div>
-            <div class="product-info"><div class="product-name">Roborock Qrevo 2 Pro robotdammsugare</div><div class="price">SEK 3,990</div><div class="was">Usually costs SEK 7,217</div><div class="saving">Save SEK 3,227</div></div>
-          </article>
-          <article class="product-card" data-product="Wilfa Volo automatic espresso machine">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/108119127.jpg" alt="Wilfa espresso machine" loading="lazy"><span class="discount">−54%</span></div>
-            <div class="product-info"><div class="product-name">Wilfa Volo Automatisk espressomaskin</div><div class="price">SEK 1,999</div><div class="was">Usually costs SEK 4,419</div><div class="saving">Save SEK 2,420</div></div>
-          </article>
-          <article class="product-card" data-product="Le Grand Air loveseat sofa">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/61570560.jpg" alt="Le Grand Air loveseat" loading="lazy"><span class="discount">−36%</span></div>
-            <div class="product-info"><div class="product-name">Klädsel Till Le Grand Air Love Seat Linne, Morning Glow</div><div class="price">SEK 4,719</div><div class="was">Usually costs SEK 7,490</div><div class="saving">Save SEK 2,771</div></div>
-          </article>
-          <article class="product-card" data-product="Maserati Traguardo black steel wristwatch">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/149159089.jpg" alt="Maserati wristwatch" loading="lazy"><span class="discount">−52%</span></div>
-            <div class="product-info"><div class="product-name">Maserati Herrklocka R8873612006 Traguardo Svart/Stål Ø45 mm</div><div class="price">SEK 1,428</div><div class="was">Usually costs SEK 2,993</div><div class="saving">Save SEK 1,565</div></div>
-          </article>
-          <article class="product-card" data-product="Weber Pulse 1000 barbecue">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/p/60368110.jpg" alt="Weber Pulse 1000 barbecue" loading="lazy"><span class="discount">−40%</span></div>
-            <div class="product-info"><div class="product-name">Weber Pulse 1000</div><div class="price">SEK 2,990</div><div class="was">Usually costs SEK 4,990</div><div class="saving">Save SEK 2,000</div></div>
-          </article>
-          <p class="empty-state" id="deals-empty">No matching products found.</p>
-        </div>
+        <h2 class="section-heading" id="deals-title">Products from the latest feed</h2>
+        <p class="section-intro">Offers are grouped by GTIN and sorted by price. Availability and prices reflect the source timestamp, not a live retailer check.</p>
+        <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Connecting to the product catalog…</p>
+        <div class="catalog-results" id="product-results"></div>
       </section>
 
-      <section class="section" id="popular" aria-labelledby="popular-title">
-        <h2 class="section-heading" id="popular-title">What others are sniffing out</h2>
-        <p class="section-intro">The products most visitors have clicked through to a shop from in the last 14 days.</p>
-        <div class="product-grid" id="popular-grid">
-          <article class="product-card" data-product="Apple iPhone 17 Pro 256GB Silver">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114877080.jpg" alt="Apple iPhone 17 Pro" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">Apple iPhone 17 Pro 256GB - Silver</div><div class="availability">● In stock · 9 shops</div><div class="popular-price">from <strong>SEK 13,949</strong></div></div>
-          </article>
-          <article class="product-card" data-product="LG 77 OLED evo C5 4K TV">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114872445.jpg" alt="LG OLED television" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">LG 77&quot; OLED evo C5 – 4K TV</div><div class="availability">● In stock · 5 shops</div><div class="popular-price">from <strong>SEK 19,990</strong></div></div>
-          </article>
-          <article class="product-card" data-product="Apple AirPods 4 active noise cancellation">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114889723.jpg" alt="Apple AirPods 4" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">Apple AirPods 4 med aktiv brusreducering</div><div class="availability">● In stock · 12 shops</div><div class="popular-price">from <strong>SEK 1,969</strong></div></div>
-          </article>
-          <article class="product-card" data-product="ASUS Vivobook F1607CA-MB198W laptop">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60176172.jpg" alt="ASUS Vivobook laptop" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">ASUS Vivobook F1607CA-MB198W</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 12,999</strong></div></div>
-          </article>
-          <article class="product-card" data-product="Sapphire Radeon RX 9060 XT 16GB Pulse graphics card">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60384305.jpg" alt="Sapphire Radeon graphics card" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">Sapphire Radeon RX 9060 XT 16GB Pulse</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 9,170</strong></div></div>
-          </article>
-          <article class="product-card" data-product="CeraVe Foaming Cleanser 236 ml skincare">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/59146501.jpg" alt="CeraVe Foaming Cleanser" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">CeraVe Foaming Cleanser, 236 ml</div><div class="availability">● In stock · 13 shops</div><div class="popular-price">from <strong>SEK 111</strong></div></div>
-          </article>
-          <article class="product-card" data-product="CeraVe Facial Moisturising Lotion skincare">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/59146354.jpg" alt="CeraVe Facial Moisturising Lotion" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">CeraVe Facial Moisturising Lotion, 52 ml</div><div class="availability">● In stock · 15 shops</div><div class="popular-price">from <strong>SEK 118</strong></div></div>
-          </article>
-          <article class="product-card" data-product="AOC 27 Q27G42ZE gaming monitor">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/60166748.jpg" alt="AOC gaming monitor" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">AOC AOC 27&quot; Q27G42ZE</div><div class="availability">● In stock · 7 shops</div><div class="popular-price">from <strong>SEK 2,517</strong></div></div>
-          </article>
-          <article class="product-card" data-product="Samsung Galaxy Tab A11 Plus WiFi 128GB">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114899820.jpg" alt="Samsung Galaxy Tab A11+" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">Samsung Galaxy Tab A11+ WiFi 128GB (grå)</div><div class="availability">● In stock · 11 shops</div><div class="popular-price">from <strong>SEK 2,740</strong></div></div>
-          </article>
-          <article class="product-card" data-product="LG 65 QNED 82B6A MiniLED 4K TV">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114872901.jpg" alt="LG QNED MiniLED television" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">LG 65&quot; QNED 82B6A MiniLED 4K TV (2026)</div><div class="availability">● In stock · 8 shops</div><div class="popular-price">from <strong>SEK 12,990</strong></div></div>
-          </article>
-          <article class="product-card" data-product="TCL 85 85T8D 4K QD Mini LED Google TV">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114873445.jpg" alt="TCL 85-inch television" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">TCL 85&quot; 85T8D / 4K / QD-Mini LED / 144Hz / Google TV</div><div class="availability">● In stock · 3 shops</div><div class="popular-price">from <strong>SEK 34,990</strong></div></div>
-          </article>
-          <article class="product-card" data-product="TCL 65 TV QD Mini LED 4K Dolby Vision">
-            <div class="product-visual"><img src="https://www.prisgrisen.se/api/img/pc/114873431.jpg" alt="TCL 65-inch television" loading="lazy"></div>
-            <div class="product-info popular-info"><div class="product-name">TCL 65&quot; TV QD-Mini LED 4K Dolby Vision 65T8D</div><div class="availability">● In stock · 4 shops</div><div class="popular-price">from <strong>SEK 11,990</strong></div></div>
-          </article>
-          <p class="empty-state" id="popular-empty">No matching products found.</p>
-        </div>
-      </section>
+
     </main>
 
     <footer class="footer">
@@ -710,14 +691,14 @@
             <span>LowestPrice<span style="color:var(--pink-bright)">Sweden.se</span></span>
           </div>
           <p class="footer-copy">Compare prices from Swedish shops and fill the piggy bank.</p>
-          <p class="footer-copy">10,987,000+ products · 206 shops · prices updated daily</p>
+          <p class="footer-copy">Manually supplied retailer offers · Prices shown with source timestamps</p>
         </div>
         <div><span class="footer-title">Popular</span><nav class="footer-links"><a href="#categories">Computer Components</a><a href="#categories">Audio &amp; Video</a><a href="#categories">Gaming</a><a href="#categories">Mobile &amp; Wearables</a><a href="#categories">All categories →</a></nav></div>
         <div><span class="footer-title">LowestPriceSweden.se</span><nav class="footer-links"><a href="#deals">Today's deals</a><a href="#deals">Guides</a><a href="#top">About us</a><a href="#top">Contact</a><a href="#top">Press</a><a href="#top">For retailers</a></nav></div>
         <div><span class="footer-title">Policy &amp; Terms</span><nav class="footer-links"><a href="#top">Privacy policy (in Swedish)</a><a href="#top">Terms (in Swedish)</a><a href="#top">How we rank (in Swedish)</a><a href="#top">Cookies (in Swedish)</a><a href="#top">Cookie settings</a></nav></div>
       </div>
       <div class="language"><span class="footer-title">Språk / Language</span><div class="footer-links" style="display:flex;gap:12px"><a href="#top">Svenska</a><a href="#top">English</a></div></div>
-      <p class="disclaimer">LowestPriceSweden.se may earn a commission when you shop through our links. It costs you nothing extra, and among the shops we show, a commission never moves a shop ahead of one shown at a lower price. Only at the exact same whole-krona price may a shop we have an agreement with go first. On the Black Week page, deals where a partner shop has the lowest price are shown first. <a href="#top">How we make money (in Swedish)</a></p>
+      <p class="disclaimer">Offers link to their respective retailers. Prices and availability come from the latest imported feed and may change. This MVP does not process payments or arrange delivery.</p>
       <div class="footer-bottom">
         <span>© 2026 LowestPriceSweden.se</span>
         <div class="theme-options" role="group" aria-label="Choose theme">
@@ -792,26 +773,363 @@
     });
 
     const searchInput = document.getElementById("product-search");
-    const productCards = [...document.querySelectorAll(".product-card")];
-    function filterProducts() {
-      const query = searchInput.value.trim().toLocaleLowerCase();
-      const visibleByGrid = new Map();
-      productCards.forEach((card) => {
-        const match = card.dataset.product.toLocaleLowerCase().includes(query);
-        card.hidden = !match;
-        const grid = card.parentElement;
-        visibleByGrid.set(grid, (visibleByGrid.get(grid) || 0) + Number(match));
+    const searchStatus = document.getElementById("catalog-status");
+    const productResults = document.getElementById("product-results");
+    const cartDialog = document.getElementById("cart-dialog");
+    const cartItems = document.getElementById("cart-items");
+    const cartStatus = document.getElementById("cart-status");
+    const checkoutForm = document.getElementById("checkout-form");
+    const apiSetting = document.querySelector('meta[name="api-base-url"]').content.trim();
+    const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const apiBaseUrl = apiSetting === "__API_BASE_URL__"
+      ? (isLocalHost ? "http://127.0.0.1:8000" : "")
+      : apiSetting.replace(/\/+$/, "");
+    const cartStorageKey = "lowestPriceSwedenCartId";
+    let cartId = null;
+    try {
+      cartId = window.localStorage.getItem(cartStorageKey);
+    } catch {
+      cartStatus.textContent = "This browser does not allow cart storage. You can still search products.";
+    }
+
+    function formatMoney(value, currency = "SEK") {
+      const amount = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 }).format(Number(value));
+      return `${currency} ${amount}`;
+    }
+
+    function makeTextElement(tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = value;
+      return element;
+    }
+
+    async function apiRequest(path, options = {}) {
+      if (!apiBaseUrl) {
+        throw new Error("The catalog API address is not configured for this site.");
+      }
+      let response;
+      try {
+        response = await fetch(`${apiBaseUrl}${path}`, {
+          ...options,
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        });
+      } catch {
+        throw new Error("Could not reach the catalog API. Check that the backend is running and CORS is configured.");
+      }
+      let payload = {};
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error(`The catalog API returned an unreadable response (${response.status}).`);
+      }
+      if (!response.ok) {
+        const detail = typeof payload.detail === "string" ? payload.detail : `Request failed (${response.status}).`;
+        throw new Error(detail);
+      }
+      return payload;
+    }
+
+    function setCartCount(items) {
+      const count = items.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById("cart-count").textContent = String(count);
+    }
+
+    function appendOffer(product, offer, list) {
+      const row = document.createElement("div");
+      row.className = "offer-row";
+      const retailer = document.createElement("div");
+      retailer.className = "offer-retailer";
+      retailer.append(makeTextElement("strong", "", offer.retailer));
+      if (offer.product_name !== product.name) {
+        retailer.append(makeTextElement("span", "", offer.product_name));
+      }
+      const availability = offer.availability.split("/").pop();
+      const availabilityLabels = {
+        InStock: "In stock",
+        OutOfStock: "Out of stock",
+        LimitedAvailability: "Limited availability",
+        OnlineOnly: "Online only"
+      };
+      retailer.append(makeTextElement("span", "", availabilityLabels[availability] || availability));
+      if (offer.shipping_price !== null && offer.shipping_price !== undefined) {
+        retailer.append(makeTextElement("span", "", `Shipping ${formatMoney(offer.shipping_price, offer.currency)}`));
+      }
+      retailer.append(makeTextElement(
+        "span",
+        "",
+        `Checked ${new Date(offer.checked_at).toLocaleDateString()}`
+      ));
+
+      const actions = document.createElement("div");
+      actions.className = "offer-actions";
+      actions.append(makeTextElement("span", "offer-price", formatMoney(offer.price, offer.currency)));
+      const retailerLink = document.createElement("a");
+      retailerLink.className = "offer-action";
+      retailerLink.href = offer.product_url;
+      retailerLink.target = "_blank";
+      retailerLink.rel = "noopener noreferrer";
+      retailerLink.textContent = "Shop";
+      retailerLink.setAttribute("aria-label", `View ${product.name} at ${offer.retailer}`);
+      actions.append(retailerLink);
+
+      const addButton = document.createElement("button");
+      addButton.className = "offer-action primary";
+      addButton.type = "button";
+      addButton.textContent = "Add";
+      addButton.disabled = !offer.in_stock;
+      addButton.setAttribute("aria-label", `Add ${product.name} from ${offer.retailer} to cart`);
+      addButton.addEventListener("click", async () => {
+        addButton.disabled = true;
+        try {
+          if (!cartId) {
+            const created = await apiRequest("/api/v1/carts", { method: "POST" });
+            cartId = created.cart_id;
+            window.localStorage.setItem(cartStorageKey, cartId);
+          }
+          const cart = await apiRequest(`/api/v1/carts/${encodeURIComponent(cartId)}/items`, {
+            method: "POST",
+            body: JSON.stringify({ retailer: offer.retailer, product_id: offer.product_id, quantity: 1 })
+          });
+          renderCart(cart);
+          setCartStatus(`${product.name} added to cart.`);
+        } catch (error) {
+          setCartStatus(error.message, true);
+        } finally {
+          addButton.disabled = !offer.in_stock;
+        }
       });
-      document.querySelectorAll(".empty-state").forEach((message) => {
-        message.style.display = visibleByGrid.get(message.parentElement) ? "none" : "block";
+      actions.append(addButton);
+      row.append(retailer, actions);
+      list.append(row);
+    }
+
+    function renderProducts(products) {
+      productResults.replaceChildren();
+      if (!products.length) {
+        productResults.append(makeTextElement(
+          "p",
+          "empty-state",
+          "No matching products in the imported catalog. Search again or import a feed."
+        ));
+        productResults.firstElementChild.style.display = "block";
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      products.forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "product-card catalog-card";
+        const info = document.createElement("div");
+        info.className = "product-info";
+        if (product.image_url) {
+          const image = document.createElement("img");
+          image.className = "catalog-product-image";
+          image.src = product.image_url;
+          image.alt = product.name;
+          image.loading = "lazy";
+          info.append(image);
+        }
+        info.append(makeTextElement("h3", "product-name", product.name));
+        if (product.description) {
+          info.append(makeTextElement("p", "catalog-description", product.description));
+        }
+        info.append(makeTextElement("p", "catalog-gtin", `GTIN ${product.gtin} · ${product.offers.length} retailer offer${product.offers.length === 1 ? "" : "s"}`));
+        info.append(makeTextElement(
+          "p",
+          "catalog-lowest",
+          product.lowest_price === null
+            ? "No in-stock offers"
+            : `Lowest in-stock price: ${formatMoney(product.lowest_price, product.currency)}`
+        ));
+        const list = document.createElement("div");
+        list.className = "offer-list";
+        product.offers.forEach((offer) => appendOffer(product, offer, list));
+        info.append(list);
+        card.append(info);
+        fragment.append(card);
+      });
+      productResults.append(fragment);
+    }
+
+    async function searchCatalog(query = "") {
+      searchStatus.textContent = "Loading imported offers…";
+      productResults.replaceChildren();
+      try {
+        const response = await apiRequest(`/api/v1/products?q=${encodeURIComponent(query)}`);
+        renderProducts(response.results);
+        searchStatus.textContent = response.results.length
+          ? `${response.results.length} product${response.results.length === 1 ? "" : "s"} found. Offers are grouped by GTIN.`
+          : "The catalog is empty or no products matched this search.";
+      } catch (error) {
+        searchStatus.textContent = error.message;
+      }
+    }
+
+    async function loadCatalogSummary() {
+      try {
+        const summary = await apiRequest("/api/v1/catalog/summary");
+        const productCount = summary.product_count.toLocaleString();
+        document.getElementById("stat-products").textContent = productCount;
+        document.getElementById("coin-products").textContent = productCount;
+        document.getElementById("stat-offers").textContent = summary.offer_count.toLocaleString();
+        document.getElementById("stat-updated").textContent = summary.last_imported_at
+          ? new Date(summary.last_imported_at).toLocaleDateString()
+          : "No feed";
+      } catch {
+        document.getElementById("stat-products").textContent = "—";
+        document.getElementById("stat-offers").textContent = "—";
+        document.getElementById("stat-updated").textContent = "Unavailable";
+      }
+    }
+
+    function setCartStatus(message, isError = false) {
+      cartStatus.textContent = message;
+      cartStatus.style.color = isError ? "var(--pink-bright)" : "var(--green)";
+    }
+
+    function renderCart(cart) {
+      cartItems.replaceChildren();
+      setCartCount(cart.items);
+      document.getElementById("cart-total").textContent = formatMoney(cart.total, cart.currency);
+      checkoutForm.hidden = cart.items.length === 0 || cart.status !== "active";
+      if (cart.status !== "active") {
+        checkoutForm.hidden = true;
+      }
+
+      if (!cart.items.length) {
+        cartItems.append(makeTextElement("p", "login-intro", "Your cart is empty."));
+        return;
+      }
+
+      cart.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.append(makeTextElement("p", "cart-item-title", item.product_name));
+        row.append(makeTextElement(
+          "p",
+          "cart-item-meta",
+          `${item.retailer} · ${formatMoney(item.unit_price, item.currency)} each · GTIN ${item.gtin}`
+        ));
+        const controls = document.createElement("div");
+        controls.className = "cart-item-controls";
+        const quantity = document.createElement("div");
+        quantity.className = "cart-quantity";
+        const decrease = makeTextElement("button", "", "−");
+        decrease.type = "button";
+        decrease.disabled = item.quantity <= 1;
+        decrease.setAttribute("aria-label", `Decrease quantity of ${item.product_name}`);
+        decrease.addEventListener("click", () => updateCartItem(item.item_id, item.quantity - 1));
+        quantity.append(decrease, makeTextElement("span", "", String(item.quantity)));
+        const increase = makeTextElement("button", "", "+");
+        increase.type = "button";
+        increase.disabled = item.quantity >= 99;
+        increase.setAttribute("aria-label", `Increase quantity of ${item.product_name}`);
+        increase.addEventListener("click", () => updateCartItem(item.item_id, item.quantity + 1));
+        quantity.append(increase);
+        controls.append(quantity, makeTextElement("strong", "", formatMoney(item.line_total, item.currency)));
+        row.append(controls);
+        const remove = makeTextElement("button", "offer-action", "Remove");
+        remove.type = "button";
+        remove.addEventListener("click", () => removeCartItem(item.item_id));
+        row.append(remove);
+        cartItems.append(row);
       });
     }
-    searchInput.addEventListener("input", filterProducts);
+
+    async function refreshCart() {
+      if (!cartId) {
+        setCartCount([]);
+        renderCart({ items: [], total: "0", currency: "SEK", status: "active" });
+        return;
+      }
+      try {
+        renderCart(await apiRequest(`/api/v1/carts/${encodeURIComponent(cartId)}`));
+      } catch (error) {
+        setCartStatus(error.message, true);
+      }
+    }
+
+    async function updateCartItem(itemId, quantity) {
+      try {
+        const cart = await apiRequest(
+          `/api/v1/carts/${encodeURIComponent(cartId)}/items/${encodeURIComponent(itemId)}`,
+          { method: "PATCH", body: JSON.stringify({ quantity }) }
+        );
+        renderCart(cart);
+      } catch (error) {
+        setCartStatus(error.message, true);
+      }
+    }
+
+    async function removeCartItem(itemId) {
+      try {
+        const cart = await apiRequest(
+          `/api/v1/carts/${encodeURIComponent(cartId)}/items/${encodeURIComponent(itemId)}`,
+          { method: "DELETE" }
+        );
+        renderCart(cart);
+      } catch (error) {
+        setCartStatus(error.message, true);
+      }
+    }
+
+    document.getElementById("cart-button").addEventListener("click", async () => {
+      setCartStatus("");
+      await refreshCart();
+      cartDialog.showModal();
+    });
+    document.getElementById("cart-close").addEventListener("click", () => cartDialog.close());
+    cartDialog.addEventListener("click", (event) => {
+      if (event.target === cartDialog) cartDialog.close();
+    });
+    cartDialog.addEventListener("close", () => document.getElementById("cart-button").focus());
+
+    checkoutForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = checkoutForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const request = Object.fromEntries(new FormData(checkoutForm).entries());
+        request.cart_id = cartId;
+        request.country = "SE";
+        const order = await apiRequest("/api/v1/orders", {
+          method: "POST",
+          body: JSON.stringify(request)
+        });
+        try {
+          window.localStorage.removeItem(cartStorageKey);
+        } catch {
+          cartId = null;
+        }
+        cartId = null;
+        setCartCount([]);
+        checkoutForm.hidden = true;
+        cartItems.replaceChildren();
+        const confirmation = document.createElement("div");
+        confirmation.className = "order-confirmation";
+        confirmation.append(makeTextElement("strong", "", "Order request received"));
+        confirmation.append(makeTextElement("p", "", `${order.message} Reference: ${order.order_id}`));
+        cartItems.append(confirmation);
+        document.getElementById("cart-total").textContent = formatMoney(order.total, order.currency);
+        setCartStatus(`Status: ${order.status.replaceAll("_", " ")}.`);
+        checkoutForm.reset();
+      } catch (error) {
+        setCartStatus(error.message, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
     document.getElementById("search-form").addEventListener("submit", (event) => {
       event.preventDefault();
-      filterProducts();
+      searchCatalog(searchInput.value.trim());
       document.getElementById("deals").scrollIntoView({ behavior: "smooth" });
     });
+
+    loadCatalogSummary();
+    searchCatalog("");
+    refreshCart();
   </script>
 </body>
 </html>

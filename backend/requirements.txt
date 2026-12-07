@@ -1,0 +1,8 @@
+alembic>=1.14,<2
+email-validator>=2.2,<3
+fastapi>=0.115,<1
+google-cloud-storage>=2.18,<4
+psycopg[binary]>=3.2,<4
+sqlalchemy>=2.0,<3
+starlette>=0.46,<1
+uvicorn[standard]>=0.34,<1
