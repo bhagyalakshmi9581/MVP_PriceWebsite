@@ -4,6 +4,8 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -26,6 +28,7 @@ from app.schemas import (
 )
 
 IN_STOCK_VALUES = {"InStock", "LimitedAvailability", "OnlineOnly"}
+OPENAPI_URL = "/openapi.json"
 ORDER_MESSAGE = (
     "Your request was received. No payment has been taken and retailer fulfillment "
     "has not been arranged."
@@ -33,8 +36,20 @@ ORDER_MESSAGE = (
 
 app = FastAPI(
     title="LowestPriceSweden API",
-    version="1.0.0",
-    description="Product search, manual catalog imports, carts, and pending order requests.",
+    version="v1",
+    description="API for comparing product prices across Swedish retailers.",
+    openapi_url=OPENAPI_URL,
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_tags=[
+        {"name": "System", "description": "Health and catalog status endpoints."},
+        {"name": "Catalog", "description": "Search products and compare retailer offers."},
+        {"name": "Carts", "description": "Create and manage guest shopping carts."},
+        {
+            "name": "Orders",
+            "description": "Create and check pending order requests; no payment or fulfillment is handled.",
+        },
+    ],
 )
 app.add_middleware(
     CORSMiddleware,
@@ -133,12 +148,23 @@ def _as_utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-@app.get("/api/v1/healthz")
+@app.get(
+    "/api/v1/healthz",
+    tags=["System"],
+    summary="Check API health",
+    description="Returns a simple status response when the API is reachable.",
+)
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/api/v1/catalog/summary", response_model=CatalogSummary)
+@app.get(
+    "/api/v1/catalog/summary",
+    response_model=CatalogSummary,
+    tags=["System"],
+    summary="Get catalog summary",
+    description="Returns the number of products and offers plus the latest offer import time.",
+)
 def catalog_summary(session: Session = Depends(get_session)) -> CatalogSummary:
     product_count = session.scalar(select(func.count(func.distinct(Offer.gtin)))) or 0
     offer_count = session.scalar(select(func.count(Offer.id))) or 0
@@ -150,7 +176,16 @@ def catalog_summary(session: Session = Depends(get_session)) -> CatalogSummary:
     )
 
 
-@app.get("/api/v1/products", response_model=ProductSearchResponse)
+@app.get(
+    "/api/v1/products",
+    response_model=ProductSearchResponse,
+    tags=["Catalog"],
+    summary="Search products and compare offers",
+    description=(
+        "Searches by GTIN, product name or description, retailer, or retailer product ID. "
+        "Results include retailer offers, with in-stock lower-priced offers first."
+    ),
+)
 def search_products(
     q: str = Query(default="", max_length=200),
     limit: int = Query(default=30, ge=1, le=100),
@@ -194,7 +229,13 @@ def search_products(
     )
 
 
-@app.get("/api/v1/products/{gtin}", response_model=ProductView)
+@app.get(
+    "/api/v1/products/{gtin}",
+    response_model=ProductView,
+    tags=["Catalog"],
+    summary="Get product details and offers",
+    description="Returns a product grouped by GTIN with its retailer offers and lowest in-stock price.",
+)
 def get_product(gtin: str, session: Session = Depends(get_session)) -> ProductView:
     product = session.scalar(
         select(Product)
@@ -210,6 +251,9 @@ def get_product(gtin: str, session: Session = Depends(get_session)) -> ProductVi
     "/api/v1/carts",
     response_model=CartCreateResponse,
     status_code=status.HTTP_201_CREATED,
+    tags=["Carts"],
+    summary="Create an empty guest cart",
+    description="Creates a cart for the current shopping session without requiring an account.",
 )
 def create_cart(session: Session = Depends(get_session)) -> CartCreateResponse:
     cart = Cart(id=str(uuid4()), status="active")
@@ -218,12 +262,24 @@ def create_cart(session: Session = Depends(get_session)) -> CartCreateResponse:
     return CartCreateResponse(cart_id=cart.id, status=cart.status)
 
 
-@app.get("/api/v1/carts/{cart_id}", response_model=CartView)
+@app.get(
+    "/api/v1/carts/{cart_id}",
+    response_model=CartView,
+    tags=["Carts"],
+    summary="Get cart contents",
+    description="Returns the cart items and subtotal; shipping is not included in the subtotal.",
+)
 def get_cart(cart_id: str, session: Session = Depends(get_session)) -> CartView:
     return _cart_view(_load_cart(session, cart_id))
 
 
-@app.post("/api/v1/carts/{cart_id}/items", response_model=CartView)
+@app.post(
+    "/api/v1/carts/{cart_id}/items",
+    response_model=CartView,
+    tags=["Carts"],
+    summary="Add an offer to a cart",
+    description="Adds an in-stock retailer offer to an active cart and returns the updated cart.",
+)
 def add_cart_item(
     cart_id: str,
     request: CartItemAdd,
@@ -264,7 +320,13 @@ def add_cart_item(
     return _cart_view(_load_cart(session, cart_id))
 
 
-@app.patch("/api/v1/carts/{cart_id}/items/{item_id}", response_model=CartView)
+@app.patch(
+    "/api/v1/carts/{cart_id}/items/{item_id}",
+    response_model=CartView,
+    tags=["Carts"],
+    summary="Update a cart item quantity",
+    description="Sets the quantity for an item in an active cart and returns the updated cart.",
+)
 def update_cart_item(
     cart_id: str,
     item_id: str,
@@ -285,7 +347,13 @@ def update_cart_item(
     return _cart_view(_load_cart(session, cart_id))
 
 
-@app.delete("/api/v1/carts/{cart_id}/items/{item_id}", response_model=CartView)
+@app.delete(
+    "/api/v1/carts/{cart_id}/items/{item_id}",
+    response_model=CartView,
+    tags=["Carts"],
+    summary="Remove an item from a cart",
+    description="Removes an item from an active cart and returns the updated cart.",
+)
 def remove_cart_item(
     cart_id: str,
     item_id: str,
@@ -309,6 +377,12 @@ def remove_cart_item(
     "/api/v1/orders",
     response_model=OrderResponse,
     status_code=status.HTTP_201_CREATED,
+    tags=["Orders"],
+    summary="Submit a pending order request",
+    description=(
+        "Validates the cart and offer freshness, then creates a pending_review request. "
+        "No payment is taken and retailer fulfillment is not arranged."
+    ),
 )
 def create_order_request(
     request: OrderCreate,
@@ -384,7 +458,13 @@ def create_order_request(
     )
 
 
-@app.get("/api/v1/orders/{order_id}", response_model=OrderStatusResponse)
+@app.get(
+    "/api/v1/orders/{order_id}",
+    response_model=OrderStatusResponse,
+    tags=["Orders"],
+    summary="Get order request status",
+    description="Returns the current status and subtotal for a previously submitted request.",
+)
 def get_order_status(
     order_id: str,
     session: Session = Depends(get_session),
@@ -399,3 +479,16 @@ def get_order_status(
         currency=order.currency,
         created_at=order.created_at,
     )
+
+
+@app.get("/swagger", include_in_schema=False)
+def swagger_ui() -> HTMLResponse:
+    return get_swagger_ui_html(
+        openapi_url=OPENAPI_URL,
+        title=f"{app.title} - Swagger UI",
+    )
+
+
+@app.get("/swagger.json", include_in_schema=False)
+def swagger_json() -> JSONResponse:
+    return JSONResponse(content=app.openapi())
