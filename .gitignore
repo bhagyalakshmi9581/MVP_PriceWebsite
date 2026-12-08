@@ -16,3 +16,11 @@ infra/terraform/*.tfplan
 infra/terraform/terraform.tfvars
 infra/terraform/backend.hcl
 /feed.json
+# Claude file
+/CLAUDE.md
+
+# Copilot instructions
+/.github/copilot-instructions.md
+
+# Custom GitHub Copilot skill
+/.github/skills/lowestprice-project/SKILL.md
