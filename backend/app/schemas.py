@@ -185,3 +185,25 @@ class OrderStatusResponse(BaseModel):
     total: Decimal
     currency: str
     created_at: datetime
+
+
+class FeedbackCreate(BaseModel):
+    name: str | None = Field(default=None, max_length=120)
+    email: EmailStr | None = Field(default=None, max_length=320)
+    message: str = Field(min_length=1, max_length=2000)
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("name", "email", mode="before")
+    @classmethod
+    def blank_optional_fields_to_none(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class FeedbackResponse(BaseModel):
+    feedback_id: str
+    status: Literal["received"]
+    created_at: datetime
+    message: str
