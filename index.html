@@ -738,7 +738,7 @@
               <span>Your feedback</span>
               <textarea id="feedback-message" name="message" maxlength="2000" required></textarea>
             </label>
-            <p class="feedback-note">This form is a frontend preview. Feedback is not sent or saved.</p>
+            <p class="feedback-note">Your feedback and any contact details you provide are stored for review. Name and email are optional.</p>
             <button class="feedback-submit" type="submit">Send feedback</button>
             <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
           </form>
@@ -1191,10 +1191,35 @@
       document.getElementById("deals").scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("feedback-form").addEventListener("submit", (event) => {
+    const feedbackForm = document.getElementById("feedback-form");
+    const feedbackStatus = document.getElementById("feedback-status");
+    feedbackForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      document.getElementById("feedback-status").textContent =
-        "This form isn't connected yet, so your feedback hasn't been sent.";
+      const submit = feedbackForm.querySelector('button[type="submit"]');
+      const message = document.getElementById("feedback-message").value.trim();
+      if (!message) {
+        feedbackStatus.textContent = "Please enter your feedback.";
+        return;
+      }
+
+      submit.disabled = true;
+      feedbackStatus.textContent = "Sending your feedback…";
+      try {
+        const response = await apiRequest("/api/feedback", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("feedback-name").value.trim() || null,
+            email: document.getElementById("feedback-email").value.trim() || null,
+            message,
+          }),
+        });
+        feedbackStatus.textContent = response.message;
+        feedbackForm.reset();
+      } catch (error) {
+        feedbackStatus.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
     });
 
     loadCatalogSummary();

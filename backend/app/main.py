@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
@@ -7,11 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import settings
 from app.database import get_session
-from app.models import Cart, CartItem, Offer, OrderItem, OrderRequest, Product, utc_now
+from app.models import Cart, CartItem, Feedback, Offer, OrderItem, OrderRequest, Product, utc_now
 from app.schemas import (
     CartCreateResponse,
     CartItemAdd,
@@ -19,6 +21,8 @@ from app.schemas import (
     CartItemView,
     CartView,
     CatalogSummary,
+    FeedbackCreate,
+    FeedbackResponse,
     OrderCreate,
     OrderResponse,
     OrderStatusResponse,
@@ -29,6 +33,7 @@ from app.schemas import (
 
 IN_STOCK_VALUES = {"InStock", "LimitedAvailability", "OnlineOnly"}
 OPENAPI_URL = "/openapi.json"
+logger = logging.getLogger(__name__)
 ORDER_MESSAGE = (
     "Your request was received. No payment has been taken and retailer fulfillment "
     "has not been arranged."
@@ -49,6 +54,7 @@ app = FastAPI(
             "name": "Orders",
             "description": "Create and check pending order requests; no payment or fulfillment is handled.",
         },
+        {"name": "Feedback", "description": "Submit feedback about the website."},
     ],
 )
 app.add_middleware(
@@ -478,6 +484,46 @@ def get_order_status(
         total=order.total,
         currency=order.currency,
         created_at=order.created_at,
+    )
+
+
+@app.post(
+    "/api/feedback",
+    response_model=FeedbackResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Feedback"],
+    summary="Submit website feedback",
+    description=(
+        "Stores feedback for review. Name and email are optional; submitted contact details "
+        "are stored with the feedback."
+    ),
+)
+def create_feedback(
+    request: FeedbackCreate,
+    session: Session = Depends(get_session),
+) -> FeedbackResponse:
+    feedback = Feedback(
+        name=request.name,
+        email=str(request.email) if request.email is not None else None,
+        message=request.message,
+        created_at=utc_now(),
+    )
+    try:
+        session.add(feedback)
+        session.commit()
+    except SQLAlchemyError as error:
+        session.rollback()
+        logger.error("Could not save website feedback (%s)", type(error).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to save feedback right now.",
+        ) from None
+
+    return FeedbackResponse(
+        feedback_id=feedback.id,
+        status="received",
+        created_at=feedback.created_at,
+        message="Thank you. Your feedback has been received.",
     )
 
 

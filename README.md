@@ -92,6 +92,8 @@ Optional fields are `productDescription`, `imageUrl`, and `shippingPrice`.
 - `GET /api/v1/products?q=...`: search products grouped by GTIN.
 - `GET /api/v1/products/{gtin}`: product and retailer offers, sorted with
   available lower-priced offers first.
+- `POST /api/feedback`: store website feedback for review. Name and email are
+  optional; provided contact details are stored with the feedback.
 - `POST /api/v1/carts`, `GET /api/v1/carts/{cart_id}`, and cart item
   `POST`/`PATCH`/`DELETE` routes: guest cart operations.
 - `POST /api/v1/orders`: validate the cart and create a `pending_review` order
