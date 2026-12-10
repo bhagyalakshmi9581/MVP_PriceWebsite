@@ -16,11 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/prod' && vars.API_BASE_URL != ''
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -36,10 +33,29 @@ jobs:
             exit 1
           fi
           python scripts/configure_site.py --input index.html --output _site/index.html --api-base-url "$API_BASE_URL"
+      - name: Inspect staged site
+        run: |
+          set -euo pipefail
+          pwd
+          ls -la
+          ls -la _site
+          find _site -type f
+          test -n "$(find _site -type f -print -quit)" || {
+            echo "::error::_site contains no files."
+            exit 1
+          }
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
