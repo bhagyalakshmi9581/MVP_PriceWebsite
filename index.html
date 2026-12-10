@@ -227,6 +227,43 @@
       letter-spacing: -.15px;
     }
     .section-intro { margin: -2px 0 8px; color: var(--muted); font-size: 7px; line-height: 1.4; }
+    .feedback-card {
+      max-width: 640px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .feedback-form { display: grid; gap: 10px; }
+    .feedback-field { display: grid; gap: 5px; font-size: 10px; font-weight: 700; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      background: var(--page);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+    }
+    .feedback-field input { min-height: 36px; }
+    .feedback-field textarea { min-height: 110px; resize: vertical; }
+    .feedback-field input:focus, .feedback-field textarea:focus { border-color: var(--pink-bright); }
+    .feedback-note { margin: 0; color: var(--faint); font-size: 9px; line-height: 1.5; }
+    .feedback-submit {
+      min-height: 36px;
+      justify-self: start;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--pink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .feedback-status { min-height: 16px; margin: 0; color: var(--pink-bright); font-size: 10px; }
     .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
     .category {
       min-height: 33px;
@@ -488,6 +525,10 @@
       .section { margin-bottom: 22px; }
       .section-heading { font-size: 16px; margin-bottom: 9px; }
       .section-intro { font-size: 11px; }
+      .feedback-card { padding: 18px; }
+      .feedback-field { font-size: 12px; }
+      .feedback-note { font-size: 10px; }
+      .feedback-submit { font-size: 12px; }
       .category-grid { gap: 8px; }
       .category { min-height: 54px; padding: 10px; }
       .category strong { font-size: 11px; }
@@ -680,6 +721,29 @@
         <div class="catalog-results" id="product-results"></div>
       </section>
 
+      <section class="section" id="feedback" aria-labelledby="feedback-title">
+        <h2 class="section-heading" id="feedback-title">Feedback form</h2>
+        <p class="section-intro">Tell us what you think about the site.</p>
+        <div class="feedback-card">
+          <form class="feedback-form" id="feedback-form">
+            <label class="feedback-field" for="feedback-name">
+              <span>Your name <span style="color:var(--faint);font-weight:400">(optional)</span></span>
+              <input id="feedback-name" name="name" autocomplete="name" maxlength="120">
+            </label>
+            <label class="feedback-field" for="feedback-email">
+              <span>Email <span style="color:var(--faint);font-weight:400">(optional)</span></span>
+              <input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="320">
+            </label>
+            <label class="feedback-field" for="feedback-message">
+              <span>Your feedback</span>
+              <textarea id="feedback-message" name="message" maxlength="2000" required></textarea>
+            </label>
+            <p class="feedback-note">This form is a frontend preview. Feedback is not sent or saved.</p>
+            <button class="feedback-submit" type="submit">Send feedback</button>
+            <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
 
     </main>
 
@@ -694,7 +758,7 @@
           <p class="footer-copy">Manually supplied retailer offers · Prices shown with source timestamps</p>
         </div>
         <div><span class="footer-title">Popular</span><nav class="footer-links"><a href="#categories">Computer Components</a><a href="#categories">Audio &amp; Video</a><a href="#categories">Gaming</a><a href="#categories">Mobile &amp; Wearables</a><a href="#categories">All categories →</a></nav></div>
-        <div><span class="footer-title">LowestPriceSweden.se</span><nav class="footer-links"><a href="#deals">Today's deals</a><a href="#deals">Guides</a><a href="#top">About us</a><a href="#top">Contact</a><a href="#top">Press</a><a href="#top">For retailers</a></nav></div>
+        <div><span class="footer-title">LowestPriceSweden.se</span><nav class="footer-links"><a href="#deals">Today's deals</a><a href="#deals">Guides</a><a href="#top">About us</a><a href="#feedback">Feedback</a><a href="#top">Contact</a><a href="#top">Press</a><a href="#top">For retailers</a></nav></div>
         <div><span class="footer-title">Policy &amp; Terms</span><nav class="footer-links"><a href="#top">Privacy policy (in Swedish)</a><a href="#top">Terms (in Swedish)</a><a href="#top">How we rank (in Swedish)</a><a href="#top">Cookies (in Swedish)</a><a href="#top">Cookie settings</a></nav></div>
       </div>
       <div class="language"><span class="footer-title">Språk / Language</span><div class="footer-links" style="display:flex;gap:12px"><a href="#top">Svenska</a><a href="#top">English</a></div></div>
@@ -1125,6 +1189,12 @@
       event.preventDefault();
       searchCatalog(searchInput.value.trim());
       document.getElementById("deals").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("feedback-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.getElementById("feedback-status").textContent =
+        "This form isn't connected yet, so your feedback hasn't been sent.";
     });
 
     loadCatalogSummary();
