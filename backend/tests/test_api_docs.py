@@ -20,6 +20,7 @@ def test_openapi_documents_every_api_route(client):
         "/api/v1/carts/{cart_id}/items/{item_id}": {"patch", "delete"},
         "/api/v1/orders": {"post"},
         "/api/v1/orders/{order_id}": {"get"},
+        "/api/feedback": {"post"},
     }
     assert {
         path: {method for method in operations if method in {"get", "post", "patch", "delete"}}
@@ -28,6 +29,8 @@ def test_openapi_documents_every_api_route(client):
 
     assert schema["paths"]["/api/v1/products"]["get"]["summary"]
     assert schema["paths"]["/api/v1/products"]["get"]["tags"] == ["Catalog"]
+    assert schema["paths"]["/api/feedback"]["post"]["summary"] == "Submit website feedback"
+    assert schema["paths"]["/api/feedback"]["post"]["tags"] == ["Feedback"]
 
 
 def test_swagger_and_redoc_documentation_urls(client):
