@@ -76,12 +76,13 @@ jobs:
           upload-artifact: true
       - name: Scan Container SBOM for Vulnerabilities
         id: grype
-        uses: anchore/scan-action@v3
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom-container.json
           fail-build: false
           severity-cutoff: high
           output-format: json
+          output-file: grype-vulnerability-report.json
       - name: Upload Vulnerability Report
         if: always() && steps.grype.outputs.json != ''
         uses: actions/upload-artifact@v4
