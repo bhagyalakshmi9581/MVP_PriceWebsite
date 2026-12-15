@@ -66,6 +66,29 @@ jobs:
           docker build --file backend/Dockerfile --tag "$image" backend
           docker push "$image"
           echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Generate Container SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.image.outputs.image }}
+          format: cyclonedx-json
+          output-file: sbom-container.json
+          artifact-name: lowestprice-container-sbom
+          upload-artifact: true
+      - name: Scan Container SBOM for Vulnerabilities
+        id: grype
+        uses: anchore/scan-action@v3
+        with:
+          sbom: sbom-container.json
+          fail-build: false
+          severity-cutoff: high
+          output-format: json
+      - name: Upload Vulnerability Report
+        if: always() && steps.grype.outputs.json != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: lowestprice-vulnerability-report
+          path: ${{ steps.grype.outputs.json }}
+          retention-days: 30
       - name: Run database migrations
         shell: bash
         run: |

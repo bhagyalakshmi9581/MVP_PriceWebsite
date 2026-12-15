@@ -24,3 +24,8 @@ infra/terraform/backend.hcl
 
 # Custom GitHub Copilot skill
 /.github/skills/lowestprice-project/SKILL.md
+# SBOM and vulnerability reports
+sbom.json
+sbom-container.json
+grype-report.json
+vulnerability-report.json
